@@ -943,3 +943,17 @@ a:focus:not(:focus-visible) {
 .orbital-center {
   transform: translate(-50%, -50%);
 }
+
+/* ── Holographic Vault Foil Animation ── */
+@keyframes foil-sweep {
+  0% {
+    background-position: 200% 0%;
+  }
+  100% {
+    background-position: -200% 0%;
+  }
+}
+
+.animate-foil-sweep {
+  animation: foil-sweep 2.5s infinite linear;
+}

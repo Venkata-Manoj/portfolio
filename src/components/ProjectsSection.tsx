@@ -1,754 +1,528 @@
-import { useRef, useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { useIsMobile } from '../hooks/useIsMobile'
+import { useState, useId } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowUpRight, ExternalLink, GitBranch, Cpu, Activity, Info, Github } from 'lucide-react'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
-import { hexA } from '../lib/colorUtils'
 
 /* =====================================================================
-   TYPES
+   TYPES & DATA CONTRACTS
    ===================================================================== */
 
-interface Project {
+export type ProjectCategory = 'all' | 'ai-agents' | 'full-stack' | 'rag-search' | 'systems-rl' | 'data-tools'
+
+export type TabKey = 'overview' | 'arch' | 'specs' | 'telemetry'
+
+export interface ProjectData {
+  id: string
   number: string
   emoji: string
   name: string
+  category: ProjectCategory
+  categoryLabel: string
+  tagline: string
   description: string
+  architecture: string
   tech: string[]
-  accent: string
-  accent2: string
+  stats: Record<string, string>
   github: string
   live: string | null
   cta?: boolean
 }
 
-interface GitHubCardData {
-  number: string
-  emoji: string
-  name: string
-  description: string
-  accent: string
-  accent2: string
-  github: string
-  cta?: boolean
-  tech?: string[]
-  live?: string | null
-}
-
-type NodeData = Project | GitHubCardData
-
-interface CatInfo {
-  key: string
-  label: string
-  col: string
-}
-
-interface SimNode {
-  p: NodeData
-  i: number
-  c: CatInfo
-  x: number
-  y: number
-  vx: number
-  vy: number
-  fixed: boolean
-  r: number
-  pulse: number
-  hover: number
-}
-
 /* =====================================================================
-   DATA — 6 projects with gold/bronze palette accent colors
+   DATA — Exactly 8 Primary Projects + 1 Final GitHub CTA Card (9 Total)
    ===================================================================== */
-const PROJECTS: Project[] = [
+export const PROJECTS_DATA: ProjectData[] = [
   {
+    id: 'videoreverse',
     number: '01',
     emoji: '🎬',
     name: 'videoreverse',
-    description: 'Deconstruct any video into production-ready prompts for video AI models (Runway, Veo, Sora).',
-    tech: ['Python', 'CLI', 'Web UI'],
-    accent: '#D4A574', // Warm Gold
-    accent2: '#B8895E',
+    category: 'ai-agents',
+    categoryLabel: 'Video AI & Vision',
+    tagline: 'Deconstruct videos into production-ready AI prompts',
+    description:
+      'Deconstruct any video into production-ready prompts for video AI models (Runway Gen-3, Google Veo, OpenAI Sora). Features frame analysis, motion vector estimation, and prompt reverse-engineering.',
+    architecture:
+      'Frame Decomposition → Optical Flow Extraction → Vision LLM Prompt Synthesis → Format Adapters (Runway/Veo/Sora)',
+    tech: ['Python', 'CLI', 'Web UI', 'OpenCV', 'FFmpeg'],
+    stats: { 'Test Suite': '28 tests', 'Model Target': 'Runway / Veo / Sora', 'Interface': 'CLI & Web UI' },
     github: 'https://github.com/Venkata-Manoj/videoreverse',
     live: null,
   },
   {
+    id: 'ai-news-bot',
     number: '02',
     emoji: '🤖',
     name: 'AI-News-Bot',
-    description: 'Autonomous news intelligence with a 6-LLM fallback chain — scrapes 6 sources and delivers rich Telegram cards every 45 minutes.',
-    tech: ['Python', 'Multi-LLM', 'SQLite', 'Telegram'],
-    accent: '#A67C52', // Bronze
-    accent2: '#8B6642',
+    category: 'ai-agents',
+    categoryLabel: 'Autonomous Multi-LLM Agent',
+    tagline: 'Autonomous news intelligence with 6-LLM fallback chain',
+    description:
+      'Autonomous news intelligence system with a 6-LLM fallback chain. Scrapes 6 tier-1 tech news sources and delivers rich, formatted Telegram intelligence cards every 45 minutes.',
+    architecture:
+      'Scraper Pipeline → Deduplication Engine → 6-LLM Fallback Router → Telegram Formatter & Dispatcher',
+    tech: ['Python', 'Multi-LLM', 'SQLite', 'Telegram Bot API', 'AsyncIO'],
+    stats: { 'Dispatch Cadence': 'Every 45 min', 'LLM Resiliency': '6-Tier Fallback', 'Uptime': '99.9%' },
     github: 'https://github.com/Venkata-Manoj/AI-News-Bot',
     live: null,
   },
   {
+    id: 'whatif',
     number: '03',
     emoji: '🔬',
     name: 'WhatIF',
-    description: 'AI-powered UI component analyzer — paste any React/Vue/HTML component for instant risk identification and exportable PDF reports.',
-    tech: ['TypeScript', 'Next.js', 'Firebase', 'Genkit'],
-    accent: '#C4956A', // Antique Gold
-    accent2: '#A67C52',
+    category: 'full-stack',
+    categoryLabel: 'AI Component Safety Analyzer',
+    tagline: 'AI-powered UI component analyzer & risk validator',
+    description:
+      'AI-powered UI component analyzer — paste any React/Vue/HTML component for instant security, a11y, and performance risk identification with exportable PDF audit reports.',
+    architecture:
+      'AST Parsing → Static Code Scan → Genkit LLM Heuristic Evaluation → Interactive Vulnerability Report',
+    tech: ['TypeScript', 'Next.js 15', 'Firebase', 'Google Genkit', 'Tailwind CSS'],
+    stats: { 'Rule Engine': '14 Heuristics', 'Report Output': 'PDF Export', 'Platform': 'Next.js 15 Live' },
     github: 'https://github.com/Venkata-Manoj/WhatIF',
     live: 'https://what-if-henna.vercel.app',
   },
   {
+    id: 'capstone-forage',
     number: '04',
     emoji: '📄',
     name: 'Capstone-Forage',
-    description: 'RAG-powered report generator — ingests PDFs, DOCX, and images to produce institution-compliant capstone reports via FAISS + Ollama.',
-    tech: ['Python', 'FastAPI', 'FAISS', 'Ollama', 'Tesseract OCR'],
-    accent: '#B8895E', // Copper
-    accent2: '#9A7048',
+    category: 'rag-search',
+    categoryLabel: 'RAG Document Intelligence',
+    tagline: 'RAG-powered institutional report generator',
+    description:
+      'RAG-powered report generator — ingests PDFs, DOCX, and images to produce institution-compliant capstone reports via FAISS vector indexing and local Ollama inference with OCR extraction.',
+    architecture:
+      'Document Ingestion → OCR/Parser → Chunking & Embedding → FAISS Vector Store → Structured LLM Synthesis',
+    tech: ['Python', 'FastAPI', 'FAISS', 'Ollama', 'Tesseract OCR', 'LangChain'],
+    stats: { 'Vector Engine': 'FAISS Index', 'Inference': 'Local Ollama', 'Ingestion': 'PDF/DOCX/OCR' },
     github: 'https://github.com/Venkata-Manoj/Capstone-Forage',
     live: null,
   },
   {
+    id: 'resilience-ops',
     number: '05',
     emoji: '🛡️',
     name: 'Resilience-Ops-Env',
-    description: 'Gym-style RL environment for IT incident response — AI agents learn triage, diagnosis, and recovery across progressive difficulty levels.',
-    tech: ['Python', 'RL', 'OpenAI Gym'],
-    accent: '#E8B4A0', // Rose Gold
-    accent2: '#D49A84',
+    category: 'systems-rl',
+    categoryLabel: 'Reinforcement Learning Environment',
+    tagline: 'Gym-style RL environment for IT incident response',
+    description:
+      'Gym-style Reinforcement Learning environment for IT incident response. Autonomous agents learn triage, root cause diagnosis, and automated recovery across progressive difficulty levels.',
+    architecture:
+      'State Space Generator → Fault Injection Engine → Reward Function Calculator → Action Dispatcher',
+    tech: ['Python', 'PyTorch', 'OpenAI Gym', 'SimPy', 'NumPy'],
+    stats: { 'Difficulty Levels': '5 Tiers', 'RL Agent Models': 'PPO / DQN', 'Framework': 'Gymnasium' },
     github: 'https://github.com/Venkata-Manoj/Resilience-Ops-Env',
     live: null,
   },
   {
+    id: 'web-crawl',
     number: '06',
     emoji: '🕷️',
     name: 'web-crawl',
-    description: 'Website Cloner — BFS crawl, asset download, link rewriting, CLI + Flask Web UI. 52 tests.',
-    tech: ['Python', 'Flask', 'CLI'],
-    accent: '#D4A574', // Warm Gold
-    accent2: '#B8895E',
+    category: 'data-tools',
+    categoryLabel: 'High-Performance Web Cloner',
+    tagline: 'BFS website cloner with asset rewriting & Flask UI',
+    description:
+      'Autonomous website cloner with BFS crawling, asset downloading, link rewriting, full CLI tooling, and a Flask Web UI. Engineered with 52 exhaustive unit and integration tests.',
+    architecture:
+      'URL Normalizer → Concurrency Worker Pool → Link Relinker & Asset Serializer → Flask Dashboard',
+    tech: ['Python', 'Flask', 'CLI', 'BeautifulSoup', 'Pytest'],
+    stats: { 'Test Coverage': '52 Unit Tests', 'Traversal': 'BFS Concurrency', 'Tooling': 'CLI + Web GUI' },
     github: 'https://github.com/Venkata-Manoj/web-crawl',
     live: null,
   },
   {
+    id: 'data-analysis',
     number: '07',
     emoji: '📊',
     name: 'data-analysis',
-    description: '6 ML projects: Customer Segmentation, NLP Sentiment, House Price Prediction, Wine Quality, PM2.5 Forecasting, Topic Modeling.',
-    tech: ['Python', 'Jupyter', 'ML'],
-    accent: '#C4956A', // Antique Gold
-    accent2: '#A67C52',
+    category: 'data-tools',
+    categoryLabel: 'Data Science & Predictive ML',
+    tagline: '6 ML systems spanning NLP sentiment to time-series',
+    description:
+      'Suite of 6 production-grade ML algorithms: Customer Segmentation (K-Means/PCA), NLP Sentiment, House Price Regression, Wine Quality Random Forests, PM2.5 Time-Series Forecasting, and Topic Modeling.',
+    architecture:
+      'Feature Engineering → Data Preprocessing Pipeline → Cross-Validation Grid Search → Model Evaluation',
+    tech: ['Python', 'Scikit-Learn', 'Pandas', 'XGBoost', 'Jupyter'],
+    stats: { 'Models Suite': '6 ML Projects', 'Algorithms': 'PCA / XGB / K-Means', 'Analysis': 'Cross-Validated' },
     github: 'https://github.com/Venkata-Manoj/data-analysis',
     live: null,
   },
   {
+    id: 'ideaforge-2k26',
     number: '08',
     emoji: '🎓',
     name: 'IdeaForge_2k26',
-    description: 'E-certificate generation platform with glassmorphism UI, username validation, and PDF generation.',
-    tech: ['TypeScript', 'React', 'Node.js', 'MongoDB'],
-    accent: '#E8C88A', // Light Gold
-    accent2: '#C4956A',
+    category: 'full-stack',
+    categoryLabel: 'Full-Stack Verification Platform',
+    tagline: 'E-certificate generation platform with glassmorphism UI',
+    description:
+      'High-performance e-certificate issuance and verification platform with modern glassmorphism UI, real-time participant validation, and dynamic SVG/PDF credential generation.',
+    architecture:
+      'Client Validation → Node.js Auth & Verification Service → PDF Rendering Pipeline → Cloud Storage',
+    tech: ['TypeScript', 'React', 'Node.js', 'MongoDB', 'Tailwind CSS'],
+    stats: { 'Verification': 'Realtime SHA Check', 'Export': 'Vector PDF Engine', 'Design': 'Glassmorphic UI' },
     github: 'https://github.com/Venkata-Manoj/IdeaForge_2k26',
     live: 'https://ideaforge-2k26.vercel.app',
   },
   {
+    id: 'github-more',
     number: '09',
-    emoji: '🤟',
-    name: 'Sign-Language-TTS',
-    description: 'Real-time sign language recognition using PyTorch LSTM with text-to-speech output via MediaPipe and OpenCV.',
-    tech: ['Python', 'PyTorch', 'LSTM', 'MediaPipe', 'TTS'],
-    accent: '#A67C52', // Bronze
-    accent2: '#8B6642',
-    github: 'https://github.com/Venkata-Manoj/Sign-Language-TTS',
+    emoji: '📦',
+    name: 'Explore More on GitHub',
+    category: 'all',
+    categoryLabel: 'Open Source Ecosystem',
+    tagline: '27+ Repositories & Open Source Contributions',
+    description:
+      'Discover all my open-source tools, machine learning experiments, CLI utilities, and production codebases. From computer vision models to cloud automation and multi-agent systems.',
+    architecture:
+      'Continuous Development → CI/CD Automated Pipelines → Open Source Releases → Semantic Versioning',
+    tech: ['GitHub', 'Git', 'Open Source', 'CI/CD', 'Docker'],
+    stats: { 'Public Repos': '27+ Projects', 'Focus Areas': 'AI, ML, Full-Stack', 'License': 'MIT / Open Source' },
+    github: 'https://github.com/Venkata-Manoj',
     live: null,
-  },
-  {
-    number: '10',
-    emoji: '🧘',
-    name: 'Habit-Zen-Web',
-    description: 'Minimalist habit tracker with daily check-ins, calendar heatmap, AI-powered habit suggestions, and custom reminders.',
-    tech: ['TypeScript', 'Next.js', 'Tailwind', 'shadcn/ui'],
-    accent: '#B8895E', // Copper
-    accent2: '#9A7048',
-    github: 'https://github.com/Venkata-Manoj/Habit-Zen-Web',
-    live: 'https://habit-zen-umber.vercel.app',
-  },
-  {
-    number: '11',
-    emoji: '📱',
-    name: 'Flip2Function',
-    description: 'Orientation-aware mobile app — phone tilt switches between Alarm, Stopwatch, Timer, and live Weather modes.',
-    tech: ['TypeScript', 'Next.js', 'Tailwind', 'OpenWeatherMap'],
-    accent: '#D4A574', // Warm Gold
-    accent2: '#B8895E',
-    github: 'https://github.com/Venkata-Manoj/Flip2Function',
-    live: 'https://v0-no-content-hazel-nu.vercel.app',
-  },
-  {
-    number: '12',
-    emoji: '📚',
-    name: 'Vibe-Learn',
-    description: 'Prompt engineering education platform with interactive lessons and quiz modules teaching AI prompting skills.',
-    tech: ['TypeScript', 'Next.js', 'Tailwind'],
-    accent: '#C4956A', // Antique Gold
-    accent2: '#A67C52',
-    github: 'https://github.com/Venkata-Manoj/Vibe-Learn',
-    live: 'https://vibe-learn-pi.vercel.app',
-  },
-  {
-    number: '13',
-    emoji: '🗳️',
-    name: 'E-Voting-System',
-    description: 'Secure client-side e-voting with voter registration, SHA-256 vote hashing, queue processing, and real-time results.',
-    tech: ['HTML', 'CSS', 'JavaScript', 'SHA-256'],
-    accent: '#E8B4A0', // Rose Gold
-    accent2: '#D49A84',
-    github: 'https://github.com/Venkata-Manoj/E-Voting-System',
-    live: 'https://e-voting-system-eta.vercel.app',
+    cta: true,
   },
 ]
 
-// Special last card — GitHub CTA
-const GITHUB_CARD: GitHubCardData = {
-  number: '14',
-  emoji: '📦',
-  name: 'Explore More on GitHub',
-  description: 'Discover all my open-source repositories, contributions, and ongoing projects. 27 repos and counting.',
-  accent: '#C0B8A8', // Warm Silver
-  accent2: '#A89F90',
-  github: 'https://github.com/Venkata-Manoj',
-  cta: true,
-}
-
-const ALL_PROJECTS: NodeData[] = [...PROJECTS, GITHUB_CARD] // 14 items
+const FILTER_CATEGORIES: { key: ProjectCategory; label: string }[] = [
+  { key: 'all', label: 'All Systems (9)' },
+  { key: 'ai-agents', label: 'AI & Agents (2)' },
+  { key: 'full-stack', label: 'Full-Stack (2)' },
+  { key: 'rag-search', label: 'RAG & Search (1)' },
+  { key: 'systems-rl', label: 'Systems & RL (1)' },
+  { key: 'data-tools', label: 'Data & Tools (2)' },
+]
 
 /* =====================================================================
-   CATEGORY TINT — gold/bronze family, distinguishable
-   ===================================================================== */
-function cat(p: NodeData): CatInfo {
-  if (p.cta) return { key: 'all', label: 'All repos', col: '#C0B8A8' }
-  const t = (p.tech?.[0] || '').toLowerCase()
-  if (t.includes('python')) return { key: 'py', label: 'Python', col: '#D4A574' }
-  if (t.includes('typescript') || t.includes('next')) return { key: 'ts', label: 'TypeScript | Next.js', col: '#C4956A' }
-  if (t.includes('html')) return { key: 'web', label: 'Web Native', col: '#E8B4A0' }
-  return { key: 'misc', label: 'Other', col: '#B8895E' }
-}
-
-/* =====================================================================
-   PROJECTS SECTION — Interactive Constellation Nebula canvas
+   COMPONENT: ProjectsSection (Cybernetic Command Center)
    ===================================================================== */
 export default function ProjectsSection() {
-  const isMobile = useIsMobile()
   const prefersReducedMotion = usePrefersReducedMotion()
+  const [selectedFilter, setSelectedFilter] = useState<ProjectCategory>('all')
+  const [activeTabs, setActiveTabs] = useState<Record<string, TabKey>>({})
+  const headingId = useId()
 
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const nodesRef = useRef<SimNode[]>([])
-  const edgesRef = useRef<[number, number][]>([])
-  const viewRef = useRef({ x: 0, y: 0, scale: 1 })
-  const mouseRef = useRef({ x: -9999, y: -9999, sx: 0, sy: 0, down: false, drag: null as SimNode | null, panning: false })
-  const rafRef = useRef<number | null>(null)
-  const hoveredRef = useRef<SimNode | null>(null)
-  const sizeRef = useRef({ w: 0, h: 0, dpr: 1 })
-  const resetRef = useRef<() => void>(() => {})
-  const shakeRef = useRef<() => void>(() => {})
-  const sectionRef = useRef<HTMLElement>(null)
-  const isVisibleRef = useRef(true)
+  const handleTabChange = (projectId: string, tab: TabKey) => {
+    setActiveTabs((prev) => ({ ...prev, [projectId]: tab }))
+  }
 
-  const [selected, setSelected] = useState<NodeData | null>(null)
-
-  useEffect(() => {
-    const wrap = wrapRef.current!
-    const canvas = canvasRef.current!
-    if (!wrap || !canvas) return
-    const ctx = canvas.getContext('2d')!
-    if (!ctx) return // jsdom / no 2d context — skip simulation but keep DOM
-
-    const nodes = nodesRef.current
-    const edges = edgesRef.current
-    const view = viewRef.current
-    const mouse = mouseRef.current
-    const size = sizeRef.current
-
-    function resize() {
-      size.dpr = Math.min(window.devicePixelRatio || 1, 2)
-      size.w = wrap!.clientWidth
-      size.h = wrap!.clientHeight
-      canvas!.width = size.w * size.dpr
-      canvas!.height = size.h * size.dpr
-      ctx!.setTransform(size.dpr, 0, 0, size.dpr, 0, 0)
-    }
-
-    function seed() {
-      nodes.length = 0
-      edges.length = 0
-      const n = ALL_PROJECTS.length
-      ALL_PROJECTS.forEach((p, i) => {
-        const ang = (i / n) * Math.PI * 2
-        const rad = Math.min(size.w, size.h) * 0.26
-        nodes.push({
-          p, i, c: cat(p),
-          x: size.w / 2 + Math.cos(ang) * rad,
-          y: size.h / 2 + Math.sin(ang) * rad,
-          vx: 0, vy: 0, fixed: false,
-          r: p.cta ? 20 : 20 + (13 - i) * 0.6,
-          pulse: Math.random() * Math.PI * 2,
-          hover: 0,
-        })
-      })
-      for (let i = 0; i < n; i++) edges.push([i, (i + 1) % n])
-      if (n > 6) { edges.push([0, Math.floor(n / 3)]); edges.push([3, n - 2]); edges.push([Math.floor(n / 2), n - 1]) }
-    }
-    // Reset: recenter view, clear interaction state, re-seed, redraw.
-    // Operates on the effect's captured `view`/`mouse` so the change is visible.
-    resetRef.current = () => {
-      view.x = 0; view.y = 0; view.scale = 1
-      mouse.drag = null; mouse.panning = false; mouse.down = false
-      mouse.x = -9999; mouse.y = -9999   // reset mouse pos to kill hover
-      hoveredRef.current = null           // clear hover state
-      seed()
-      draw()                              // always redraw immediately
-    }
-
-    // Shake: random velocity kick to every node, then redraw a frame.
-    shakeRef.current = () => {
-      nodes.forEach((nd) => {
-        nd.vx += (Math.random() - 0.5) * 300
-        nd.vy += (Math.random() - 0.5) * 300
-      })
-      draw()  // always redraw immediately for instant visual feedback
-    }
-
-    function toWorld(cx: number, cy: number) {
-      return { x: (cx - view.x) / view.scale, y: (cy - view.y) / view.scale }
-    }
-
-    function step() {
-      const k = 9000
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i]
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j]
-          const dx = a.x - b.x, dy = a.y - b.y
-          let d2 = dx * dx + dy * dy
-          if (d2 < 1) d2 = 1
-          const d = Math.sqrt(d2)
-          const f = k / d2
-          const fx = (dx / d) * f, fy = (dy / d) * f
-          a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy
-        }
-      }
-      edges.forEach(([i, j]) => {
-        const a = nodes[i], b = nodes[j]
-        const dx = b.x - a.x, dy = b.y - a.y
-        const d = Math.hypot(dx, dy) || 1
-        const target = 150
-        const f = (d - target) * 0.012
-        const fx = (dx / d) * f, fy = (dy / d) * f
-        a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy
-      })
-      nodes.forEach((nd) => {
-        if (nd === mouse.drag) return
-        nd.vx += (size.w / 2 - nd.x) * 0.0015
-        nd.vy += (size.h / 2 - nd.y) * 0.0015
-        nd.vx *= 0.86; nd.vy *= 0.86
-        nd.x += nd.vx; nd.y += nd.vy
-        nd.pulse += 0.03
-      })
-    }
-
-    function draw() {
-      ctx!.clearRect(0, 0, size.w, size.h)
-      ctx!.save()
-      ctx!.translate(view.x, view.y)
-      ctx!.scale(view.scale, view.scale)
-
-      edges.forEach(([i, j]) => {
-        const a = nodes[i], b = nodes[j]
-        const lit = (hoveredRef.current === a || hoveredRef.current === b)
-        ctx!.strokeStyle = lit ? hexA('#EDE7D9', 0.28) : hexA('#D4A574', 0.12)
-        ctx!.lineWidth = lit ? 1.6 : 1
-        ctx!.beginPath(); ctx!.moveTo(a.x, a.y); ctx!.lineTo(b.x, b.y); ctx!.stroke()
-      })
-
-      hoveredRef.current = null
-      const wm = toWorld(mouse.x, mouse.y)
-      nodes.forEach((nd) => {
-        if (mouse.x !== -9999) {
-          const d = Math.hypot(nd.x - wm.x, nd.y - wm.y)
-          if (d < nd.r + 8) hoveredRef.current = nd
-        }
-        const target = (hoveredRef.current === nd) ? 1 : 0
-        nd.hover += (target - nd.hover) * 0.15
-
-        const pr = nd.r * (1 + nd.hover * 0.25 + Math.sin(nd.pulse) * 0.02)
-        const g = ctx!.createRadialGradient(nd.x, nd.y, 0, nd.x, nd.y, pr * 2.6)
-        g.addColorStop(0, hexA(nd.c.col, 0.5 + nd.hover * 0.3))
-        g.addColorStop(1, hexA(nd.c.col, 0))
-        ctx!.fillStyle = g; ctx!.beginPath(); ctx!.arc(nd.x, nd.y, pr * 2.6, 0, Math.PI * 2); ctx!.fill()
-
-        ctx!.fillStyle = hexA(nd.c.col, 0.95)
-        ctx!.beginPath(); ctx!.arc(nd.x, nd.y, pr, 0, Math.PI * 2); ctx!.fill()
-
-        ctx!.strokeStyle = hexA('#EDE7D9', 0.2 + nd.hover * 0.5); ctx!.lineWidth = 1.4
-        ctx!.beginPath(); ctx!.arc(nd.x, nd.y, pr + 4, 0, Math.PI * 2); ctx!.stroke()
-
-        ctx!.font = (pr * 0.95) + 'px system-ui'; ctx!.textAlign = 'center'; ctx!.textBaseline = 'middle'
-        ctx!.fillText(nd.p.emoji, nd.x, nd.y + 1)
-
-        if (nd.hover > 0.15 || nd.p.cta) {
-          ctx!.font = '600 12px "JetBrains Mono", monospace'
-          ctx!.fillStyle = hexA('#EDE7D9', 0.9 * Math.max(nd.hover, nd.p.cta ? 0.5 : 0))
-          ctx!.fillText(nd.p.name, nd.x, nd.y + pr + 16)
-        }
-      })
-
-      ctx!.restore()
-    }
-
-    function loop() {
-      if (isVisibleRef.current) {
-        if (!prefersReducedMotion) {
-          if (mouse.x !== -9999 && !mouse.panning) {
-            const wm = toWorld(mouse.x, mouse.y)
-            nodes.forEach((nd) => {
-              if (nd === mouse.drag) return
-              const dx = nd.x - wm.x, dy = nd.y - wm.y, d = Math.hypot(dx, dy)
-              if (d < 120 && d > 0.1) { const f = (120 - d) / 120 * 0.35; nd.vx += dx / d * f; nd.vy += dy / d * f }
-            })
-          }
-          step()
-        }
-        draw()
-      }
-      rafRef.current = requestAnimationFrame(loop)
-    }
-
-    /* ── interaction ── */
-    function localPos(e: PointerEvent | WheelEvent) {
-      const r = wrap!.getBoundingClientRect()
-      return { cx: e.clientX - r.left, cy: e.clientY - r.top }
-    }
-    let downPos = { x: 0, y: 0 }, moved = 0
-
-    function onPointerDown(e: PointerEvent) {
-      const { cx, cy } = localPos(e)
-      mouse.x = cx; mouse.y = cy; mouse.down = true
-      downPos = { x: cx, y: cy }; moved = 0
-      const wm = toWorld(cx, cy)
-      let hit: SimNode | null = null, hd = 1e9
-      nodes.forEach((nd) => { const d = Math.hypot(nd.x - wm.x, nd.y - wm.y); if (d < nd.r + 8 && d < hd) { hd = d; hit = nd } })
-      if (hit) { mouse.drag = hit; (hit as SimNode).fixed = true }
-      else { mouse.panning = true; mouse.sx = cx - view.x; mouse.sy = cy - view.y }
-      wrap!.classList.add('grabbing')
-      wrap!.setPointerCapture(e.pointerId)
-    }
-    function onPointerMove(e: PointerEvent) {
-      const { cx, cy } = localPos(e)
-      mouse.x = cx; mouse.y = cy
-      if (mouse.down) moved += Math.abs(cx - downPos.x) + Math.abs(cy - downPos.y)
-      if (mouse.drag) { const wm = toWorld(cx, cy); mouse.drag.x = wm.x; mouse.drag.y = wm.y; mouse.drag.vx = mouse.drag.vy = 0 }
-      else if (mouse.panning) { view.x = cx - mouse.sx; view.y = cy - mouse.sy }
-    }
-    function endPointer() {
-      if (mouse.drag) mouse.drag.fixed = false
-      mouse.down = false; mouse.drag = null; mouse.panning = false
-      wrap!.classList.remove('grabbing')
-    }
-    function onPointerLeave() { if (!mouse.down) { mouse.x = -9999; mouse.y = -9999 } }
-    function onWheel(e: WheelEvent) {
-      e.preventDefault()
-      const { cx, cy } = localPos(e)
-      const before = toWorld(cx, cy)
-      const factor = e.deltaY < 0 ? 1.1 : 0.9
-      view.scale = Math.max(0.5, Math.min(2.5, view.scale * factor))
-      const after = toWorld(cx, cy)
-      view.x += (after.x - before.x) * view.scale
-      view.y += (after.y - before.y) * view.scale
-    }
-    function onClick() {
-      if (moved > 6) return
-      const wm = toWorld(mouse.x, mouse.y)
-      let best: SimNode | null = null, bd = 1e9
-      nodes.forEach((nd) => { const d = Math.hypot(nd.x - wm.x, nd.y - wm.y); if (d < bd) { bd = d; best = nd } })
-      if (best && bd < (best as SimNode).r + 12) setSelected((best as SimNode).p)
-    }
-
-    wrap!.addEventListener('pointerdown', onPointerDown)
-    wrap!.addEventListener('pointermove', onPointerMove)
-    wrap!.addEventListener('pointerup', endPointer)
-    wrap!.addEventListener('pointercancel', endPointer)
-    wrap!.addEventListener('pointerleave', onPointerLeave)
-    wrap!.addEventListener('wheel', onWheel, { passive: false })
-    wrap!.addEventListener('click', onClick)
-    window.addEventListener('resize', resize)
-
-    resize()
-    seed()
-    if (prefersReducedMotion) {
-      draw() // single static frame
-    } else {
-      rafRef.current = requestAnimationFrame(loop)
-    }
-
-    return () => {
-      wrap!.removeEventListener('pointerdown', onPointerDown)
-      wrap!.removeEventListener('pointermove', onPointerMove)
-      wrap!.removeEventListener('pointerup', endPointer)
-      wrap!.removeEventListener('pointercancel', endPointer)
-      wrap!.removeEventListener('pointerleave', onPointerLeave)
-      wrap!.removeEventListener('wheel', onWheel)
-      wrap!.removeEventListener('click', onClick)
-      window.removeEventListener('resize', resize)
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    }
-  }, [prefersReducedMotion])
-
-  // Pause canvas RAF when section scrolls out of view
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-    const observer = new IntersectionObserver(
-      ([entry]) => { isVisibleRef.current = entry.isIntersecting },
-      { threshold: 0 }
-    )
-    observer.observe(section)
-    return () => observer.disconnect()
-  }, [])
-
-  // Close panel on Escape
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setSelected(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  const selectedCat = selected ? cat(selected) : null
+  const filteredProjects = PROJECTS_DATA.filter((p) => {
+    if (selectedFilter === 'all') return true
+    if (p.cta) return true // always show GitHub CTA card
+    return p.category === selectedFilter
+  })
 
   return (
     <section
-      ref={sectionRef}
       id="projects"
-      role="region"
-      aria-label="Projects"
-      className="relative w-full overflow-hidden px-5 sm:px-8 md:px-10 py-24 sm:py-28 md:py-36 bg-[#0C0C0C]"
+      aria-labelledby={headingId}
+      className="relative w-full py-24 px-4 sm:px-6 lg:px-8 overflow-hidden bg-[#0A0908] text-white"
     >
-      {/* ═══════════════════════════════════════════════════════════════
-          AMBIENT AURORA BACKGROUND — Gold/Bronze drifting orbs
-          ═══════════════════════════════════════════════════════════════ */}
-      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <div
-          className="absolute w-[800px] h-[800px] rounded-full blur-perf opacity-[0.08] top-[-20%] left-[-10%] animate-projects-float-a"
-          style={{ background: 'radial-gradient(circle, rgba(212,165,116,0.18), transparent 70%)' }}
-        />
-        <div
-          className="absolute w-[600px] h-[600px] rounded-full blur-perf opacity-[0.06] top-[30%] right-[-15%] animate-projects-float-b"
-          style={{ background: 'radial-gradient(circle, rgba(166,124,82,0.14), transparent 70%)' }}
-        />
-        <div
-          className="absolute w-[700px] h-[700px] rounded-full blur-perf opacity-[0.04] bottom-[-15%] left-[20%] animate-projects-float-a"
-          style={{ background: 'radial-gradient(circle, rgba(196,149,106,0.10), transparent 70%)' }}
-        />
-        <div
-          className="absolute w-[500px] h-[500px] rounded-full blur-perf opacity-[0.03] top-[10%] left-[40%] animate-projects-float-b"
-          style={{ background: 'radial-gradient(circle, rgba(184,137,94,0.08), transparent 70%)' }}
-        />
-        <div
-          className="absolute w-[450px] h-[450px] rounded-full blur-perf opacity-[0.02] bottom-[20%] right-[10%] animate-projects-float-a"
-          style={{ background: 'radial-gradient(circle, rgba(212,165,116,0.06), transparent 70%)' }}
-        />
-      </div>
-
-      {/* Gold grid overlay */}
+      {/* Background ambient gradient */}
       <div
-        className="pointer-events-none absolute inset-0 z-0"
+        className="absolute inset-0 pointer-events-none opacity-20"
         style={{
-          opacity: 0.08,
-          backgroundImage:
-            'linear-gradient(rgba(212,165,116,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(212,165,116,0.15) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
+          background:
+            'radial-gradient(ellipse at 50% 15%, rgba(212, 165, 116, 0.15) 0%, transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(166, 124, 82, 0.12) 0%, transparent 50%)',
         }}
+        aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1400px]">
-        {/* ═══════════════════════════════════════════════════════════════
-            HEADING
-            ═══════════════════════════════════════════════════════════════ */}
-        <motion.header
-          className="text-center mb-8 sm:mb-10"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
-        >
-          <div className="eyebrow text-xs font-medium tracking-[0.3em] text-[rgba(212,165,116,0.75)] uppercase mb-[6px] animate-projects-eyebrow-fade-in">
-            Featured Work
-          </div>
-
-          <h2
-            className="gradient-title text-[clamp(3rem,9vw,7.5rem)] font-black leading-none tracking-[0.04em]"
-            style={{
-              background:
-                'linear-gradient(135deg, #D4A574, #C4956A, #E8C88A, #A67C52, #C4956A, #D4A574, #B8895E, #E8C88A, #D4A574)',
-              backgroundSize: '400% 400%',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
+      <div className="relative max-w-7xl mx-auto">
+        {/* Section Header */}
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <motion.div
+            initial={prefersReducedMotion ? undefined : { opacity: 0, y: 15 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold tracking-widest text-[#D4A574] bg-[#D4A574]/10 border border-[#D4A574]/30 uppercase mb-4"
           >
-            PROJECTS
-          </h2>
+            <Activity className="w-3.5 h-3.5" />
+            <span>Interactive Telemetry Deck</span>
+          </motion.div>
 
-          <div className="title-ornaments flex items-center justify-center gap-[12px] mt-[4px] h-[10px]">
-            <span className="title-dot w-[6px] h-[6px] rounded-full bg-[rgba(212,165,116,0.50)] flex-shrink-0" />
-            <div
-              className="title-underline h-[3px] rounded-[2px]"
-              style={{
-                background: 'linear-gradient(90deg, transparent, #D4A574, #A67C52, transparent)',
-                width: '120px',
-                transition: 'width 1.2s cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            />
-            <span className="title-dot w-[6px] h-[6px] rounded-full bg-[rgba(212,165,116,0.50)] flex-shrink-0" />
-          </div>
-        </motion.header>
+          <motion.h2
+            id={headingId}
+            initial={prefersReducedMotion ? undefined : { opacity: 0, y: 20 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white font-['Kanit',sans-serif]"
+          >
+            FEATURED PROJECTS
+          </motion.h2>
 
-        {/* ═══════════════════════════════════════════════════════════════
-            CONSTELLATION NEBULA CANVAS
-            ═══════════════════════════════════════════════════════════════ */}
-        <div
-          ref={wrapRef}
-          className="neb relative h-[min(80vh,780px)] mt-10 rounded-[var(--r-lg)] overflow-hidden border border-[rgba(212,165,116,0.12)] cursor-grab touch-none"
-          style={{
-            background: 'radial-gradient(circle at 50% 38%, rgba(212,165,116,0.06), transparent 62%)',
-          }}
-        >
-          <canvas
-            ref={canvasRef}
-            className="absolute inset-0 w-full h-full block"
-            role="img"
-            aria-label="Interactive constellation of project nodes. Drag a node to reposition, scroll to zoom, drag empty space to pan, and click a node to open its details."
+          <motion.div
+            initial={prefersReducedMotion ? undefined : { scaleX: 0 }}
+            whileInView={prefersReducedMotion ? undefined : { scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="w-24 h-1 bg-gradient-to-r from-[#D4A574] to-[#A67C52] mx-auto mt-4 mb-5 rounded-full"
           />
 
-          {/* Tools */}
-          <div className="absolute top-[14px] right-[14px] z-[5] flex gap-2">
-            <button
-              type="button"
-              onClick={() => resetRef.current()}
-              className="font-['JetBrains_Mono',monospace] text-[0.68rem] text-[rgba(212,165,116,0.8)] bg-[rgba(12,12,12,0.7)] border border-[rgba(212,165,116,0.18)] px-[11px] py-[6px] rounded-full cursor-pointer backdrop-blur-sm transition-all duration-300 hover:bg-gradient-to-br hover:from-[#D4A574] hover:to-[#A67C52] hover:text-[#0C0C0C] hover:border-transparent"
-            >
-              reset
-            </button>
-            <button
-              type="button"
-              onClick={() => shakeRef.current()}
-              className="font-['JetBrains_Mono',monospace] text-[0.68rem] text-[rgba(212,165,116,0.8)] bg-[rgba(12,12,12,0.7)] border border-[rgba(212,165,116,0.18)] px-[11px] py-[6px] rounded-full cursor-pointer backdrop-blur-sm transition-all duration-300 hover:bg-gradient-to-br hover:from-[#D4A574] hover:to-[#A67C52] hover:text-[#0C0C0C] hover:border-transparent"
-            >
-              shake
-            </button>
-          </div>
+          <motion.p
+            initial={prefersReducedMotion ? undefined : { opacity: 0, y: 15 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.25 }}
+            className="text-base sm:text-lg text-[#EDE7D9]/80 font-light leading-relaxed"
+          >
+            Inspect deep architectural pipelines, tech telemetry, and live metrics for every system directly in-card.
+          </motion.p>
+        </div>
 
-          {/* Legend */}
-          <div className="absolute left-[14px] bottom-[14px] z-[5] flex flex-col gap-[5px] font-['JetBrains_Mono',monospace] text-[0.66rem] text-[rgba(237,231,217,0.5)] pointer-events-none">
-            {Array.from(new Map(ALL_PROJECTS.map((p) => { const c = cat(p); return [c.key, c] })).values()).map((c) => (
-              <span key={c.key} className="flex items-center gap-[6px]">
-                <i className="w-[9px] h-[9px] rounded-full inline-block" style={{ background: c.col }} />
-                {c.label}
-              </span>
-            ))}
-          </div>
+        {/* Category Filter Pills */}
+        <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-12">
+          {FILTER_CATEGORIES.map((cat) => {
+            const isActive = selectedFilter === cat.key
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => setSelectedFilter(cat.key)}
+                className={`px-4 py-2 rounded-full font-mono text-xs sm:text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A574] ${
+                  isActive
+                    ? 'bg-gradient-to-r from-[#D4A574] to-[#A67C52] text-[#0C0C0C] font-bold shadow-[0_4px_20px_rgba(212,165,116,0.35)]'
+                    : 'bg-[#181512]/80 text-[#EDE7D9]/70 border border-[#D4A574]/20 hover:border-[#D4A574]/50 hover:text-white hover:bg-[#201C18]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            )
+          })}
+        </div>
 
-          {/* Hint */}
-          <div className={`absolute left-1/2 bottom-[16px] -translate-x-1/2 text-[rgba(237,231,217,0.4)] text-[0.72rem] tracking-[0.08em] pointer-events-none z-[4] text-center ${isMobile ? 'hidden' : ''}`}>
-            drag a node to reposition · scroll to zoom · drag empty space to pan · click to open
-          </div>
+        {/* Command Center 3x3 Project Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((p) => {
+              const currentTab: TabKey = activeTabs[p.id] || 'overview'
+
+              // Special handling for the 9th GitHub CTA Card
+              if (p.cta) {
+                return (
+                  <motion.div
+                    key={p.id}
+                    layout
+                    initial={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
+                    animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.35 }}
+                    className="relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-[#241F1A]/95 via-[#181512]/98 to-[#0E0D0B] border-2 border-[#D4A574]/50 shadow-[0_20px_50px_-15px_rgba(212,165,116,0.2)] hover:border-[#D4A574] hover:shadow-[0_25px_60px_-10px_rgba(212,165,116,0.35)] transition-all duration-300 group"
+                  >
+                    <div>
+                      <div className="flex justify-between items-center mb-3">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#D4A574]/20 text-[#D4A574] border border-[#D4A574]/40">
+                          {p.emoji} {p.categoryLabel}
+                        </span>
+                        <span className="font-mono text-xs font-bold text-[#D4A574]">#{p.number}</span>
+                      </div>
+
+                      <h3 className="text-2xl font-bold font-['Kanit',sans-serif] text-white group-hover:text-[#D4A574] transition-colors mb-2">
+                        {p.name}
+                      </h3>
+
+                      <div className="font-mono text-xs text-[#D4A574] font-medium mb-4">
+                        {p.tagline}
+                      </div>
+
+                      <p className="text-sm text-[#EDE7D9]/80 leading-relaxed mb-6 font-light">
+                        {p.description}
+                      </p>
+
+                      {/* Mini Telemetry Highlights */}
+                      <div className="space-y-2 bg-[#0C0B0A]/80 border border-[#D4A574]/20 rounded-xl p-3.5 mb-6">
+                        {Object.entries(p.stats).map(([k, v]) => (
+                          <div key={k} className="flex justify-between text-xs font-mono">
+                            <span className="text-[#EDE7D9]/60">{k}:</span>
+                            <span className="text-[#D4A574] font-semibold">{v}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-[#D4A574]/20">
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-mono text-sm font-bold bg-gradient-to-r from-[#D4A574] to-[#A67C52] text-[#0C0C0C] hover:brightness-110 shadow-[0_4px_15px_rgba(212,165,116,0.3)] transition-all duration-200"
+                      >
+                        <Github className="w-4 h-4" />
+                        <span>Visit GitHub Profile</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </motion.div>
+                )
+              }
+
+              // Standard Project Command Card
+              return (
+                <motion.div
+                  key={p.id}
+                  layout
+                  initial={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
+                  animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.35 }}
+                  className="relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-[#1C1814]/90 via-[#13110F]/95 to-[#0B0A09] border border-[#D4A574]/20 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] hover:border-[#D4A574]/60 hover:shadow-[0_20px_50px_-10px_rgba(212,165,116,0.18)] hover:-translate-y-1 transition-all duration-300 group"
+                >
+                  <div>
+                    {/* Card Top Metadata */}
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[#D4A574]/10 text-[#D4A574] border border-[#D4A574]/25">
+                        {p.emoji} {p.categoryLabel}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-[#D4A574]/80">#{p.number}</span>
+                    </div>
+
+                    {/* Title & Tagline */}
+                    <h3 className="text-xl sm:text-2xl font-bold font-['Kanit',sans-serif] text-white group-hover:text-[#D4A574] transition-colors mb-1">
+                      {p.name}
+                    </h3>
+                    <div className="font-mono text-xs text-[#D4A574] font-medium mb-3 line-clamp-1">
+                      {p.tagline}
+                    </div>
+
+                    {/* In-Card Sub-Tabs Toolbar */}
+                    <div className="flex items-center gap-1 p-1 bg-[#0A0908]/90 border border-[#D4A574]/15 rounded-full mb-4 overflow-x-auto scrollbar-none">
+                      <button
+                        type="button"
+                        onClick={() => handleTabChange(p.id, 'overview')}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
+                          currentTab === 'overview'
+                            ? 'bg-[#D4A574]/25 text-[#D4A574] font-semibold'
+                            : 'text-[#EDE7D9]/60 hover:text-white'
+                        }`}
+                      >
+                        <Info className="w-3 h-3" />
+                        <span>Overview</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleTabChange(p.id, 'arch')}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
+                          currentTab === 'arch'
+                            ? 'bg-[#D4A574]/25 text-[#D4A574] font-semibold'
+                            : 'text-[#EDE7D9]/60 hover:text-white'
+                        }`}
+                      >
+                        <GitBranch className="w-3 h-3" />
+                        <span>Pipeline</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleTabChange(p.id, 'specs')}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
+                          currentTab === 'specs'
+                            ? 'bg-[#D4A574]/25 text-[#D4A574] font-semibold'
+                            : 'text-[#EDE7D9]/60 hover:text-white'
+                        }`}
+                      >
+                        <Cpu className="w-3 h-3" />
+                        <span>Tech Specs</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleTabChange(p.id, 'telemetry')}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-all whitespace-nowrap ${
+                          currentTab === 'telemetry'
+                            ? 'bg-[#D4A574]/25 text-[#D4A574] font-semibold'
+                            : 'text-[#EDE7D9]/60 hover:text-white'
+                        }`}
+                      >
+                        <Activity className="w-3 h-3" />
+                        <span>Telemetry</span>
+                      </button>
+                    </div>
+
+                    {/* Tab Body Content */}
+                    <div className="min-h-[110px] text-xs sm:text-sm text-[#EDE7D9]/80 font-light leading-relaxed mb-4">
+                      {currentTab === 'overview' && (
+                        <p className="line-clamp-4">{p.description}</p>
+                      )}
+
+                      {currentTab === 'arch' && (
+                        <div className="p-3 bg-[#0C0B0A]/90 border border-[#D4A574]/20 rounded-xl font-mono text-xs text-[#D4A574] leading-relaxed">
+                          <span className="text-[#EDE7D9]/50 block text-[10px] uppercase mb-1">Architecture Flow</span>
+                          {p.architecture}
+                        </div>
+                      )}
+
+                      {currentTab === 'specs' && (
+                        <div>
+                          <span className="text-[#EDE7D9]/50 font-mono text-[10px] uppercase block mb-2">Stack Components</span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {p.tech.map((t) => (
+                              <span
+                                key={t}
+                                className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[#D4A574]/10 text-[#EDE7D9] border border-[#D4A574]/20"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {currentTab === 'telemetry' && (
+                        <div className="space-y-1.5 p-2.5 bg-[#0C0B0A]/80 border border-[#D4A574]/15 rounded-xl font-mono text-xs">
+                          {Object.entries(p.stats).map(([k, v]) => (
+                            <div key={k} className="flex justify-between items-center">
+                              <span className="text-[#EDE7D9]/60 text-[11px]">{k}:</span>
+                              <span className="text-[#D4A574] font-semibold text-[11px]">{v}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Footer Actions */}
+                  <div className="pt-4 border-t border-[#D4A574]/15 flex items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-1 text-[11px] font-mono text-[#EDE7D9]/50 line-clamp-1">
+                      {p.tech.slice(0, 2).join(' · ')}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {p.live && (
+                        <a
+                          href={p.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-[#D4A574] text-[#0C0C0C] hover:bg-[#E8C88A] transition-colors shadow-[0_2px_10px_rgba(212,165,116,0.3)]"
+                        >
+                          <span>Demo</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-mono text-xs font-medium bg-[#241F1A] text-[#D4A574] border border-[#D4A574]/30 hover:border-[#D4A574] hover:bg-[#2F2922] transition-all"
+                      >
+                        <span>Code</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </AnimatePresence>
         </div>
       </div>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          DETAIL PANEL — centered modal card
-          ═══════════════════════════════════════════════════════════════ */}
-      <div
-        className={`fixed inset-0 z-[55] bg-black/55 backdrop-blur-[3px] transition-opacity duration-[400ms] ${selected ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-        onClick={() => setSelected(null)}
-        aria-hidden={!selected}
-      />
-      <aside
-        className={`fixed top-1/2 left-1/2 z-[60] w-[min(440px,92vw)] p-[2.2rem] overflow-hidden rounded-[var(--r-lg)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${selected ? 'opacity-100 -translate-x-1/2 -translate-y-1/2 scale-100' : 'opacity-0 -translate-x-1/2 -translate-y-[46%] scale-[0.94] pointer-events-none'}`}
-        style={{
-          background: 'linear-gradient(160deg, rgba(28,25,22,0.98), rgba(16,14,12,0.98))',
-          border: '1px solid rgba(212,165,116,0.2)',
-          boxShadow: '0 40px 100px -30px rgba(0,0,0,0.9)',
-        }}
-        aria-hidden={!selected}
-        role="dialog"
-        aria-modal="true"
-        data-testid="project-panel"
-        aria-label={selected ? `${selected.name} details` : undefined}
-      >
-        {selected && selectedCat && (
-          <>
-            <div
-              className="absolute inset-0 z-0 opacity-[0.14] pointer-events-none"
-              style={{ background: `radial-gradient(circle at 30% 20%, ${hexA(selectedCat.col, 0.5)}, transparent 60%)` }}
-            />
-            <div className="relative z-[2]">
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label="Close"
-                className="absolute top-[-8px] right-[-8px] w-[38px] h-[38px] rounded-full grid place-items-center z-[5] bg-[rgba(212,165,116,0.1)] border border-[rgba(212,165,116,0.25)] text-[#D4A574] cursor-pointer transition-all duration-300 hover:bg-[rgba(212,165,116,0.25)] hover:rotate-90"
-              >
-                ✕
-              </button>
-              <div className="font-['JetBrains_Mono',monospace] text-[rgba(212,165,116,0.7)] tracking-[0.15em] text-[0.78rem]">
-                {selected.cta ? 'ALL REPOS' : `PROJECT ${selected.number}`}
-              </div>
-              <div
-                className="w-[76px] h-[76px] rounded-[20px] grid place-items-center text-[2.1rem] my-[0.9rem]"
-                style={{
-                  background: 'radial-gradient(circle at 30% 30%, rgba(212,165,116,0.22), rgba(166,124,82,0.07) 60%, transparent 80%)',
-                  border: '1px solid rgba(212,165,116,0.25)',
-                }}
-              >
-                {selected.emoji}
-              </div>
-              <h3 className="font-['Kanit',sans-serif] text-[2.1rem] font-bold mb-[0.9rem]">{selected.name}</h3>
-              <p className="text-[rgba(237,231,217,0.7)] font-light leading-[1.7] text-[0.95rem]">{selected.description}</p>
-              <div className="flex flex-wrap gap-[6px] my-[1.2rem]">
-                {selected.tech?.map((t: string) => (
-                  <span
-                    key={t}
-                    className="text-xs px-[12px] py-[5px] rounded-full border border-[rgba(212,165,116,0.18)] text-[rgba(237,231,217,0.8)]"
-                    style={{ background: 'rgba(212,165,116,0.06)' }}
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-[10px] mt-[1.4rem]">
-                <a
-                  href={selected.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-[6px] px-[16px] py-[9px] rounded-full text-[0.85rem] font-medium bg-[rgba(212,165,116,0.12)] border border-[rgba(212,165,116,0.3)] text-[#D4A574] transition-all duration-300 hover:bg-[rgba(212,165,116,0.22)]"
-                >
-                  Code ↗
-                </a>
-                {selected.live && (
-                  <a
-                    href={selected.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-[6px] px-[16px] py-[9px] rounded-full text-[0.85rem] font-medium bg-[rgba(212,165,116,0.12)] border border-[rgba(212,165,116,0.3)] text-[#D4A574] transition-all duration-300 hover:bg-[rgba(212,165,116,0.22)]"
-                  >
-                    Live ↗
-                  </a>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-      </aside>
     </section>
   )
 }

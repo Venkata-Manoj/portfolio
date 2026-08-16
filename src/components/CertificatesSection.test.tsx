@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import CertificatesSection from './CertificatesSection'
 
 vi.mock('framer-motion')
@@ -20,23 +20,42 @@ describe('CertificatesSection', () => {
     expect(screen.getByText('Verified Credentials')).toBeInTheDocument()
   })
 
-  it('renders the synapse web canvas with an accessible label', () => {
+  it('renders domain filter buttons', () => {
     render(<CertificatesSection />)
-    const canvas = screen.getByRole('img', { name: /Interactive neural map of certifications/i })
-    expect(canvas).toBeInTheDocument()
-    expect(canvas.tagName).toBe('CANVAS')
+    expect(screen.getByText(/All Credentials/i)).toBeInTheDocument()
+    expect(screen.getByText('AI & LLMs')).toBeInTheDocument()
+    expect(screen.getByText('Data Science')).toBeInTheDocument()
+    expect(screen.getByText('Python Core')).toBeInTheDocument()
+    expect(screen.getByText('Cohorts & Govt')).toBeInTheDocument()
   })
 
-  it('renders pulse all and reset tool buttons', () => {
+  it('renders certificate cards with titles and organization info', () => {
     render(<CertificatesSection />)
-    expect(screen.getByText('pulse all')).toBeInTheDocument()
-    expect(screen.getByText('reset')).toBeInTheDocument()
+    expect(screen.getByText('AI Fundamentals')).toBeInTheDocument()
+    expect(screen.getByText('Python Programming')).toBeInTheDocument()
+    expect(screen.getByText('RAG Bootcamp')).toBeInTheDocument()
   })
 
-  it('renders the detail panel container hidden by default', () => {
-    const { container } = render(<CertificatesSection />)
-    const panel = container.querySelector('[data-testid="cert-panel"]')
-    expect(panel).toBeInTheDocument()
-    expect(panel).toHaveAttribute('aria-hidden', 'true')
+  it('filters certificates when clicking category buttons', () => {
+    render(<CertificatesSection />)
+    const pythonFilter = screen.getByText('Python Core')
+    fireEvent.click(pythonFilter)
+
+    expect(screen.getByText('Python Programming')).toBeInTheDocument()
+    expect(screen.queryByText('RAG Bootcamp')).not.toBeInTheDocument()
+  })
+
+  it('opens and closes the detail modal on card selection and close click', () => {
+    render(<CertificatesSection />)
+    const card = screen.getByLabelText('View AI Fundamentals certificate details')
+    fireEvent.click(card)
+
+    expect(screen.getByTestId('cert-panel')).toBeInTheDocument()
+    expect(screen.getByText('Validated Competencies')).toBeInTheDocument()
+    expect(screen.getByText('Verify Credential')).toBeInTheDocument()
+
+    const closeBtn = screen.getByLabelText('Close modal')
+    fireEvent.click(closeBtn)
+    expect(screen.queryByTestId('cert-panel')).not.toBeInTheDocument()
   })
 })

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import ProjectsSection from './ProjectsSection'
+import ProjectsSection, { PROJECTS_DATA } from './ProjectsSection'
 
 vi.mock('framer-motion')
 
-describe('ProjectsSection', () => {
+describe('ProjectsSection (Cybernetic Command Center)', () => {
   afterEach(() => {
     cleanup()
     vi.clearAllMocks()
@@ -12,50 +12,97 @@ describe('ProjectsSection', () => {
 
   it('renders the section heading', () => {
     render(<ProjectsSection />)
-    expect(screen.getByText('PROJECTS')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /FEATURED PROJECTS/i })).toBeInTheDocument()
   })
 
-  it('renders the "Featured Work" eyebrow', () => {
+  it('renders the eyebrow badge', () => {
     render(<ProjectsSection />)
-    expect(screen.getByText('Featured Work')).toBeInTheDocument()
+    expect(screen.getByText(/Interactive Telemetry Deck/i)).toBeInTheDocument()
   })
 
-  it('renders the constellation canvas with an accessible label', () => {
+  it('renders all category filter buttons', () => {
     render(<ProjectsSection />)
-    const canvas = screen.getByRole('img', { name: /Interactive constellation/i })
-    expect(canvas).toBeInTheDocument()
-    expect(canvas.tagName).toBe('CANVAS')
+    expect(screen.getByRole('button', { name: /All Systems \(9\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /AI & Agents \(2\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Full-Stack \(2\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /RAG & Search \(1\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Systems & RL \(1\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Data & Tools \(2\)/i })).toBeInTheDocument()
   })
 
-  it('renders the canvas with a descriptive label mentioning project nodes', () => {
+  it('renders all 8 project cards plus the 9th GitHub CTA card', () => {
     render(<ProjectsSection />)
-    const canvas = screen.getByRole('img', { name: /Interactive constellation of project nodes/i })
-    expect(canvas).toBeInTheDocument()
+    expect(PROJECTS_DATA).toHaveLength(9)
+
+    // Check first 8 projects
+    expect(screen.getByText('videoreverse')).toBeInTheDocument()
+    expect(screen.getByText('AI-News-Bot')).toBeInTheDocument()
+    expect(screen.getByText('WhatIF')).toBeInTheDocument()
+    expect(screen.getByText('Capstone-Forage')).toBeInTheDocument()
+    expect(screen.getByText('Resilience-Ops-Env')).toBeInTheDocument()
+    expect(screen.getByText('web-crawl')).toBeInTheDocument()
+    expect(screen.getByText('data-analysis')).toBeInTheDocument()
+    expect(screen.getByText('IdeaForge_2k26')).toBeInTheDocument()
+
+    // Check 9th card (GitHub CTA)
+    expect(screen.getByText('Explore More on GitHub')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Visit GitHub Profile/i })).toHaveAttribute(
+      'href',
+      'https://github.com/Venkata-Manoj'
+    )
   })
 
-  it('renders the category legend with at least one category label', () => {
+  it('switches in-card sub-tabs to Pipeline Architecture, Tech Specs, and Telemetry', () => {
     render(<ProjectsSection />)
-    // "All repos" is the CTA category from the legend
-    expect(screen.getByText('All repos')).toBeInTheDocument()
+
+    // Initially Overview tab is active for videoreverse
+    expect(
+      screen.getByText(/Deconstruct any video into production-ready prompts for video AI models/i)
+    ).toBeInTheDocument()
+
+    // Click Pipeline tab on first card
+    const pipelineBtns = screen.getAllByRole('button', { name: /Pipeline/i })
+    fireEvent.click(pipelineBtns[0])
+
+    expect(screen.getByText(/Frame Decomposition → Optical Flow Extraction/i)).toBeInTheDocument()
+
+    // Click Tech Specs tab on first card
+    const specsBtns = screen.getAllByRole('button', { name: /Tech Specs/i })
+    fireEvent.click(specsBtns[0])
+
+    expect(screen.getByText('FFmpeg')).toBeInTheDocument()
+
+    // Click Telemetry tab on first card
+    const telemetryBtns = screen.getAllByRole('button', { name: /Telemetry/i })
+    fireEvent.click(telemetryBtns[0])
+
+    expect(screen.getByText('28 tests')).toBeInTheDocument()
   })
 
-  it('renders reset and shake tool buttons', () => {
+  it('filters project cards when clicking category filter chips', () => {
     render(<ProjectsSection />)
-    expect(screen.getByText('reset')).toBeInTheDocument()
-    expect(screen.getByText('shake')).toBeInTheDocument()
+
+    // Filter to Full-Stack
+    const fullStackBtn = screen.getByRole('button', { name: /Full-Stack \(2\)/i })
+    fireEvent.click(fullStackBtn)
+
+    // Full-stack projects should be present
+    expect(screen.getByText('WhatIF')).toBeInTheDocument()
+    expect(screen.getByText('IdeaForge_2k26')).toBeInTheDocument()
+
+    // Non-full-stack project should be filtered out
+    expect(screen.queryByText('videoreverse')).not.toBeInTheDocument()
+
+    // GitHub CTA card should always remain visible
+    expect(screen.getByText('Explore More on GitHub')).toBeInTheDocument()
   })
 
-  it('renders the detail panel container hidden by default', () => {
-    const { container } = render(<ProjectsSection />)
-    const panel = container.querySelector('[data-testid="project-panel"]')
-    expect(panel).toBeInTheDocument()
-    expect(panel).toHaveAttribute('aria-hidden', 'true')
-  })
-
-  it('does not throw on Escape key when panel is closed', () => {
+  it('renders live demo buttons for projects with live URLs', () => {
     render(<ProjectsSection />)
-    // Should be a no-op (no crash) when nothing is selected.
-    fireEvent.keyDown(window, { key: 'Escape' })
-    expect(screen.getByText('PROJECTS')).toBeInTheDocument()
+
+    // WhatIF has a live URL
+    const demoLinks = screen.getAllByRole('link', { name: /Demo/i })
+    expect(demoLinks.length).toBeGreaterThan(0)
+    expect(demoLinks[0]).toHaveAttribute('href', 'https://what-if-henna.vercel.app')
   })
 })
