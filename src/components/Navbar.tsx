@@ -1,14 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Menu, X, Play, Download } from 'lucide-react'
+import type React from 'react'
+import { Menu, X, Download } from 'lucide-react'
 
 interface NavItem {
   id: string
   label: string
 }
 
-interface NavbarProps {
-  onStartTour: () => void
-}
+interface NavbarProps {}
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'hero', label: 'Home' },
@@ -19,7 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'contact', label: 'Contact' },
 ]
 
-export default function Navbar({ onStartTour }: NavbarProps) {
+export default function Navbar(_props: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState<boolean>(false)
   const [activeSection, setActiveSection] = useState<string>('hero')
   const [isOpen, setIsOpen] = useState<boolean>(false)
@@ -42,59 +41,29 @@ export default function Navbar({ onStartTour }: NavbarProps) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Active section detection via IntersectionObserver (fallback to scroll)
+  // Active section detection via scroll position
   useEffect(() => {
-    if (typeof IntersectionObserver !== 'undefined') {
-      const observers: IntersectionObserver[] = []
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + window.innerHeight * 0.3
+      let current: string = 'hero'
       NAV_ITEMS.forEach((item) => {
         const el = document.getElementById(item.id)
-        if (!el) return
-        const observer = new IntersectionObserver(
-          (entries: IntersectionObserverEntry[]) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                setActiveSection(item.id)
-              }
-            })
-          },
-          { rootMargin: '-30% 0px -50% 0px', threshold: 0 }
-        )
-        observer.observe(el)
-        observers.push(observer)
-      })
-
-      // Bottom-of-page fallback
-      const handleBottom = () => {
-        if (
-          window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 60
-        ) {
-          setActiveSection('contact')
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.id
         }
+      })
+      // Bottom-of-page fallback → contact
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 60
+      ) {
+        current = 'contact'
       }
-      window.addEventListener('scroll', handleBottom, { passive: true })
-
-      return () => {
-        observers.forEach((o) => o.disconnect())
-        window.removeEventListener('scroll', handleBottom)
-      }
-    } else {
-      // Fallback: scroll-based detection for older browsers
-      const handleScroll = () => {
-        const scrollPos = window.scrollY + window.innerHeight * 0.3
-        let current: string = 'hero'
-        NAV_ITEMS.forEach((item) => {
-          const el = document.getElementById(item.id)
-          if (el && el.offsetTop <= scrollPos) {
-            current = item.id
-          }
-        })
-        setActiveSection(current)
-      }
-      window.addEventListener('scroll', handleScroll, { passive: true })
-      handleScroll()
-      return () => window.removeEventListener('scroll', handleScroll)
+      setActiveSection(current)
     }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   // Auto-close mobile menu on resize
@@ -166,25 +135,16 @@ export default function Navbar({ onStartTour }: NavbarProps) {
         {/* Actions */}
         <div className="flex items-center gap-2">
           <a
-            href="/Resume_Manoj.pdf"
-            download="Resume_BV_Manoj.pdf"
+            href="https://venkata-manoj.vercel.app/Resume_Manoj.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#D4A574]/30 bg-transparent text-[#D4A574] font-semibold text-xs uppercase tracking-widest transition-all duration-300 hover:bg-[#D4A574]/10 hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
           >
             <Download size={12} />
             <span>Resume</span>
           </a>
 
-          <button
-            type="button"
-            onClick={onStartTour}
-            className="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#D4A574] to-[#A67C52] text-[#0C0C0C] shadow-[0_4px_16px_-4px_rgba(212,165,116,0.3)] font-semibold text-xs uppercase tracking-widest transition-all duration-300 hover:shadow-[0_4px_20px_-4px_rgba(212,165,116,0.45)] hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
-          >
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4A574] opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#D4A574]" />
-            </span>
-            <span>Tour</span>
-          </button>
+
 
           {/* Hamburger */}
           <button
@@ -233,8 +193,9 @@ export default function Navbar({ onStartTour }: NavbarProps) {
         <div className="h-px bg-[#D4A574]/10 my-1" />
 
         <a
-          href="/Resume_Manoj.pdf"
-          download="Resume_BV_Manoj.pdf"
+          href="https://venkata-manoj.vercel.app/Resume_Manoj.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
           onClick={() => setIsOpen(false)}
           className="flex items-center justify-center gap-2 w-full py-4 rounded-xl border border-[#D4A574]/30 bg-transparent text-[#D4A574] text-xs font-semibold uppercase tracking-widest transition-all duration-300 hover:bg-[#D4A574]/10 active:scale-[0.98]"
         >
@@ -242,17 +203,7 @@ export default function Navbar({ onStartTour }: NavbarProps) {
           <span>Resume</span>
         </a>
 
-        <button
-          type="button"
-          onClick={() => {
-            setIsOpen(false)
-            onStartTour()
-          }}
-          className="flex items-center justify-center gap-2 w-full py-4 rounded-xl bg-gradient-to-r from-[#D4A574] to-[#A67C52] text-[#0C0C0C] shadow-[0_4px_16px_-4px_rgba(212,165,116,0.3)] text-xs font-semibold uppercase tracking-widest transition-all duration-300 hover:shadow-[0_4px_20px_-4px_rgba(212,165,116,0.45)] active:scale-[0.98]"
-        >
-          <Play size={12} className="fill-white" />
-          <span>Start Tour</span>
-        </button>
+
       </div>
     </header>
   )

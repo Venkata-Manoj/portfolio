@@ -11,6 +11,7 @@ const CertificatesSection = lazy(() => import('./components/CertificatesSection'
 const ProjectsSection = lazy(() => import('./components/ProjectsSection'))
 const ContactSection = lazy(() => import('./components/ContactSection'))
 const PamWidget = lazy(() => import('./components/PamWidget'))
+
 import { FORMSPREE_FORM_ID } from './constants'
 
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
@@ -35,8 +36,6 @@ const App = () => {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
-  const [tourTrigger, setTourTrigger] = useState<number>(0)
-  const handleStartTour = () => setTourTrigger(t => t + 1)
   const [showBackToTop, setShowBackToTop] = useState(false)
 
   useEffect(() => {
@@ -63,7 +62,7 @@ const App = () => {
       >
         Skip to content
       </a>
-      <Navbar onStartTour={handleStartTour} />
+      <Navbar />
       <HeroSection />
       <AboutSection />
       <EducationSection />
@@ -112,7 +111,7 @@ const App = () => {
         </div>
       }>
         <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
-          <PamWidget tourTrigger={tourTrigger} />
+          <PamWidget />
         </ErrorBoundary>
       </Suspense>
       {showBackToTop && (

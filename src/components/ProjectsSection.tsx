@@ -7,7 +7,7 @@ import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
    TYPES & DATA CONTRACTS
    ===================================================================== */
 
-export type ProjectCategory = 'all' | 'ai-agents' | 'full-stack' | 'rag-search' | 'systems-rl' | 'data-tools'
+export type ProjectCategory = 'all' | 'ai-agents' | 'full-stack' | 'data-tools'
 
 export type TabKey = 'overview' | 'arch' | 'specs' | 'telemetry'
 
@@ -29,7 +29,7 @@ export interface ProjectData {
 }
 
 /* =====================================================================
-   DATA — Exactly 8 Primary Projects + 1 Final GitHub CTA Card (9 Total)
+   DATA — Exactly 6 Primary Projects + 1 Final GitHub CTA Card (7 Total)
    ===================================================================== */
 export const PROJECTS_DATA: ProjectData[] = [
   {
@@ -84,42 +84,8 @@ export const PROJECTS_DATA: ProjectData[] = [
     live: 'https://what-if-henna.vercel.app',
   },
   {
-    id: 'capstone-forage',
-    number: '04',
-    emoji: '📄',
-    name: 'Capstone-Forage',
-    category: 'rag-search',
-    categoryLabel: 'RAG Document Intelligence',
-    tagline: 'RAG-powered institutional report generator',
-    description:
-      'RAG-powered report generator — ingests PDFs, DOCX, and images to produce institution-compliant capstone reports via FAISS vector indexing and local Ollama inference with OCR extraction.',
-    architecture:
-      'Document Ingestion → OCR/Parser → Chunking & Embedding → FAISS Vector Store → Structured LLM Synthesis',
-    tech: ['Python', 'FastAPI', 'FAISS', 'Ollama', 'Tesseract OCR', 'LangChain'],
-    stats: { 'Vector Engine': 'FAISS Index', 'Inference': 'Local Ollama', 'Ingestion': 'PDF/DOCX/OCR' },
-    github: 'https://github.com/Venkata-Manoj/Capstone-Forage',
-    live: null,
-  },
-  {
-    id: 'resilience-ops',
-    number: '05',
-    emoji: '🛡️',
-    name: 'Resilience-Ops-Env',
-    category: 'systems-rl',
-    categoryLabel: 'Reinforcement Learning Environment',
-    tagline: 'Gym-style RL environment for IT incident response',
-    description:
-      'Gym-style Reinforcement Learning environment for IT incident response. Autonomous agents learn triage, root cause diagnosis, and automated recovery across progressive difficulty levels.',
-    architecture:
-      'State Space Generator → Fault Injection Engine → Reward Function Calculator → Action Dispatcher',
-    tech: ['Python', 'PyTorch', 'OpenAI Gym', 'SimPy', 'NumPy'],
-    stats: { 'Difficulty Levels': '5 Tiers', 'RL Agent Models': 'PPO / DQN', 'Framework': 'Gymnasium' },
-    github: 'https://github.com/Venkata-Manoj/Resilience-Ops-Env',
-    live: null,
-  },
-  {
     id: 'web-crawl',
-    number: '06',
+    number: '04',
     emoji: '🕷️',
     name: 'web-crawl',
     category: 'data-tools',
@@ -136,7 +102,7 @@ export const PROJECTS_DATA: ProjectData[] = [
   },
   {
     id: 'data-analysis',
-    number: '07',
+    number: '05',
     emoji: '📊',
     name: 'data-analysis',
     category: 'data-tools',
@@ -153,7 +119,7 @@ export const PROJECTS_DATA: ProjectData[] = [
   },
   {
     id: 'ideaforge-2k26',
-    number: '08',
+    number: '06',
     emoji: '🎓',
     name: 'IdeaForge_2k26',
     category: 'full-stack',
@@ -170,7 +136,7 @@ export const PROJECTS_DATA: ProjectData[] = [
   },
   {
     id: 'github-more',
-    number: '09',
+    number: '07',
     emoji: '📦',
     name: 'Explore More on GitHub',
     category: 'all',
@@ -189,11 +155,9 @@ export const PROJECTS_DATA: ProjectData[] = [
 ]
 
 const FILTER_CATEGORIES: { key: ProjectCategory; label: string }[] = [
-  { key: 'all', label: 'All Systems (9)' },
+  { key: 'all', label: 'All Systems (7)' },
   { key: 'ai-agents', label: 'AI & Agents (2)' },
   { key: 'full-stack', label: 'Full-Stack (2)' },
-  { key: 'rag-search', label: 'RAG & Search (1)' },
-  { key: 'systems-rl', label: 'Systems & RL (1)' },
   { key: 'data-tools', label: 'Data & Tools (2)' },
 ]
 
@@ -211,8 +175,8 @@ export default function ProjectsSection() {
   }
 
   const filteredProjects = PROJECTS_DATA.filter((p) => {
+    if (p.cta) return false // CTA rendered as horizontal banner, not in grid
     if (selectedFilter === 'all') return true
-    if (p.cta) return true // always show GitHub CTA card
     return p.category === selectedFilter
   })
 
@@ -303,66 +267,6 @@ export default function ProjectsSection() {
             {filteredProjects.map((p) => {
               const currentTab: TabKey = activeTabs[p.id] || 'overview'
 
-              // Special handling for the 9th GitHub CTA Card
-              if (p.cta) {
-                return (
-                  <motion.div
-                    key={p.id}
-                    layout
-                    initial={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
-                    animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.35 }}
-                    className="relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-[#241F1A]/95 via-[#181512]/98 to-[#0E0D0B] border-2 border-[#D4A574]/50 shadow-[0_20px_50px_-15px_rgba(212,165,116,0.2)] hover:border-[#D4A574] hover:shadow-[0_25px_60px_-10px_rgba(212,165,116,0.35)] transition-all duration-300 group"
-                  >
-                    <div>
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#D4A574]/20 text-[#D4A574] border border-[#D4A574]/40">
-                          {p.emoji} {p.categoryLabel}
-                        </span>
-                        <span className="font-mono text-xs font-bold text-[#D4A574]">#{p.number}</span>
-                      </div>
-
-                      <h3 className="text-2xl font-bold font-['Kanit',sans-serif] text-white group-hover:text-[#D4A574] transition-colors mb-2">
-                        {p.name}
-                      </h3>
-
-                      <div className="font-mono text-xs text-[#D4A574] font-medium mb-4">
-                        {p.tagline}
-                      </div>
-
-                      <p className="text-sm text-[#EDE7D9]/80 leading-relaxed mb-6 font-light">
-                        {p.description}
-                      </p>
-
-                      {/* Mini Telemetry Highlights */}
-                      <div className="space-y-2 bg-[#0C0B0A]/80 border border-[#D4A574]/20 rounded-xl p-3.5 mb-6">
-                        {Object.entries(p.stats).map(([k, v]) => (
-                          <div key={k} className="flex justify-between text-xs font-mono">
-                            <span className="text-[#EDE7D9]/60">{k}:</span>
-                            <span className="text-[#D4A574] font-semibold">{v}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-[#D4A574]/20">
-                      <a
-                        href={p.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-mono text-sm font-bold bg-gradient-to-r from-[#D4A574] to-[#A67C52] text-[#0C0C0C] hover:brightness-110 shadow-[0_4px_15px_rgba(212,165,116,0.3)] transition-all duration-200"
-                      >
-                        <Github className="w-4 h-4" />
-                        <span>Visit GitHub Profile</span>
-                        <ArrowUpRight className="w-4 h-4" />
-                      </a>
-                    </div>
-                  </motion.div>
-                )
-              }
-
-              // Standard Project Command Card
               return (
                 <motion.div
                   key={p.id}
@@ -522,6 +426,68 @@ export default function ProjectsSection() {
             })}
           </AnimatePresence>
         </div>
+
+        {/* GitHub CTA Horizontal Banner */}
+        {(() => {
+          const cta = PROJECTS_DATA.find((p) => p.cta)
+          if (!cta) return null
+          return (
+            <motion.a
+              href={cta.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={prefersReducedMotion ? undefined : { opacity: 0, y: 20 }}
+              whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="mt-8 flex flex-col md:flex-row items-start md:items-center gap-6 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-[#241F1A]/95 via-[#181512]/98 to-[#0E0D0B] border-2 border-[#D4A574]/50 shadow-[0_20px_50px_-15px_rgba(212,165,116,0.2)] hover:border-[#D4A574] hover:shadow-[0_25px_60px_-10px_rgba(212,165,116,0.35)] transition-all duration-300 group cursor-pointer"
+            >
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#D4A574]/20 text-[#D4A574] border border-[#D4A574]/40">
+                    {cta.emoji} {cta.categoryLabel}
+                  </span>
+                  <span className="font-mono text-xs font-bold text-[#D4A574]">#{cta.number}</span>
+                </div>
+
+                <h3 className="text-xl sm:text-2xl font-bold font-['Kanit',sans-serif] text-white group-hover:text-[#D4A574] transition-colors mb-2">
+                  {cta.name}
+                </h3>
+
+                <p className="text-sm text-[#EDE7D9]/80 leading-relaxed mb-4 font-light">
+                  {cta.description}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {Object.entries(cta.stats).map(([k, v]) => (
+                    <div key={k} className="bg-[#0C0B0A]/80 border border-[#D4A574]/20 rounded-xl p-3">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#EDE7D9]/50 mb-1">{k}</div>
+                      <div className="text-xs font-mono font-semibold text-[#D4A574]">{v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="shrink-0 flex md:flex-col items-center gap-3">
+                <div className="flex items-center gap-2 px-6 py-3 rounded-xl font-mono text-sm font-bold bg-gradient-to-r from-[#D4A574] to-[#A67C52] text-[#0C0C0C] group-hover:brightness-110 shadow-[0_4px_15px_rgba(212,165,116,0.3)] transition-all duration-200">
+                  <Github className="w-4 h-4" />
+                  <span>Visit GitHub Profile</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {cta.tech.map((t) => (
+                    <span
+                      key={t}
+                      className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[#D4A574]/10 text-[#EDE7D9] border border-[#D4A574]/20"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.a>
+          )
+        })()}
       </div>
     </section>
   )

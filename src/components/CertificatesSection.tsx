@@ -4,7 +4,7 @@ import { ArrowUpRight, CheckCircle2, Sparkles, X, ExternalLink } from 'lucide-re
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 /* =====================================================================
-   DATA — 12 Verified Credentials (Gold/Bronze theme alignment)
+   DATA — 7 Verified Credentials + 1 CTA Card (Gold/Bronze theme alignment)
    Images live in /public/certificates/ — Vite serves them at root.
    ===================================================================== */
 
@@ -23,6 +23,7 @@ export interface CertificateItem {
   skills: string[]
   credentialUrl: string
   description: string
+  cta?: boolean
 }
 
 export const CERTS_DATA: CertificateItem[] = [
@@ -123,105 +124,42 @@ export const CERTS_DATA: CertificateItem[] = [
     description: 'Graduation from Google Developer Groups Season 13 technical cohort covering cloud technologies and scalable architectures.',
   },
   {
-    id: 'ai-power-weekend',
-    title: 'Ultimate AI Power Weekend',
-    org: 'Outskill',
+    id: 'linux',
+    title: 'Linux',
+    org: 'Linux Foundation',
     date: '2025',
-    image: '/certificates/Certificate - B V Manoj - The Ultimate AI Power Weekend_pages-to-jpg-0001.webp',
+    image: '/certificates/Linux.webp',
     accent: '#D4A574',
-    domain: 'ai',
-    domainLabel: 'Generative AI Sprint',
-    badge: { letter: '🚀', color: '#7C3AED', label: 'Outskill' },
-    elementSymbol: 'Out',
+    domain: 'web',
+    domainLabel: 'Systems & Infrastructure',
+    badge: { letter: '🐧', color: '#FCC624', label: 'Linux Foundation' },
+    elementSymbol: 'Lx',
     atomicNumber: 7,
-    skills: ['Rapid Prototyping', 'Generative Media', 'Autonomous Agents', 'Product Sense'],
-    credentialUrl: 'https://outskill.com',
-    description: 'Intensive engineering hackathon sprint designing, executing, and deploying end-to-end generative AI MVPs under strict timelines.',
+    skills: ['Shell Scripting', 'System Administration', 'Process Management', 'File Permissions'],
+    credentialUrl: 'https://linuxfoundation.org',
+    description: 'Certified proficiency in Linux system administration, shell scripting, kernel operations, and enterprise infrastructure management.',
   },
   {
-    id: 'embeddings-fundamentals',
-    title: 'Embeddings Fundamentals',
-    org: 'DataCamp',
-    date: '2026',
-    image: '/certificates/Embeddings_DC.webp',
-    accent: '#A67C52',
-    domain: 'ai',
-    domainLabel: 'Vector Mathematics',
-    badge: { letter: '🏕️', color: '#03C04A', label: 'DataCamp' },
-    elementSymbol: 'Emb',
-    atomicNumber: 8,
-    skills: ['Vector Mathematics', 'Cosine Similarity', 'Text Embeddings', 'High-Dimensional Indexing'],
-    credentialUrl: 'https://datacamp.com',
-    description: 'In-depth mathematical study of word and document embeddings, dimensionality reduction (t-SNE/PCA), and dense retrieval.',
-  },
-  {
-    id: 'large-language-models',
-    title: 'Large Language Models',
-    org: 'DataCamp',
-    date: '2026',
-    image: '/certificates/LLM_DC.webp',
-    accent: '#D4A574',
-    domain: 'ai',
-    domainLabel: 'Deep Learning & Transformers',
-    badge: { letter: '🏕️', color: '#03C04A', label: 'DataCamp' },
-    elementSymbol: 'Llm',
-    atomicNumber: 9,
-    skills: ['Transformer Architecture', 'Attention Mechanisms', 'Fine-Tuning Strategies', 'Context Windows'],
-    credentialUrl: 'https://datacamp.com',
-    description: 'Theoretical and hands-on mastery of Transformer architectures, self-attention, tokenization, RLHF, and inference scaling.',
-  },
-  {
-    id: 'nielit-ai-cert',
-    title: 'AI Certification',
-    org: 'NIELIT',
-    date: '2026',
-    image: '/certificates/NIELIT.webp',
+    id: 'explore-more',
+    title: 'Explore More Certificates',
+    org: 'Google Drive',
+    date: '',
+    image: '',
     accent: '#C4956A',
     domain: 'cohort',
-    domainLabel: 'Government Accreditation',
-    badge: { letter: '🎓', color: '#1E3A5F', label: 'NIELIT' },
-    elementSymbol: 'Gov',
-    atomicNumber: 10,
-    skills: ['Govt AI Standards', 'Computer Systems', 'Applied ML', 'Data Governance'],
-    credentialUrl: 'https://nielit.gov.in',
-    description: 'National Institute of Electronics & Information Technology accredited certification in Applied Artificial Intelligence.',
-  },
-  {
-    id: 'rag-bootcamp',
-    title: 'RAG Bootcamp',
-    org: 'KodeKloud',
-    date: '2026',
-    image: '/certificates/RAG-BootCamp-KodeKloud.webp',
-    accent: '#B8895E',
-    domain: 'ai',
-    domainLabel: 'Retrieval Augmented Generation',
-    badge: { letter: '☁️', color: '#DC2626', label: 'KodeKloud' },
-    elementSymbol: 'Rag',
-    atomicNumber: 11,
-    skills: ['Chunking Strategies', 'Hybrid Search', 'Reranking Models', 'Context Compression'],
-    credentialUrl: 'https://kodekloud.com',
-    description: 'Production RAG pipeline engineering: semantic chunking, BM25 + vector hybrid retrieval, rerankers, and hallucination guardrails.',
-  },
-  {
-    id: 'jio-course-certificate',
-    title: 'Jio Course Certificate',
-    org: 'Jio',
-    date: '2026',
-    image: '/certificates/course_certificate_jio.webp',
-    accent: '#A67C52',
-    domain: 'cohort',
-    domainLabel: 'Telecommunications & Systems',
-    badge: { letter: '📡', color: '#D81B60', label: 'Jio' },
-    elementSymbol: 'Jio',
-    atomicNumber: 12,
-    skills: ['Network Architecture', 'Digital Infrastructure', 'Enterprise Platforms', 'Telecom Systems'],
-    credentialUrl: 'https://jio.com',
-    description: 'Industry-standard technical certification in modern digital telecommunication infrastructure and cloud network systems.',
+    domainLabel: 'Full Collection',
+    badge: { letter: '📁', color: '#4285F4', label: 'Drive' },
+    elementSymbol: 'Dr',
+    atomicNumber: 8,
+    skills: ['All Certificates', 'Verifiable Credentials', 'Complete Archive'],
+    credentialUrl: 'https://drive.google.com/drive/folders/14oasme8LnG8X7EO5MIgm9vQ4O2VA6YO8?usp=sharing',
+    description: 'Browse the complete collection of certificates, verifiable credentials, and professional achievements stored in the Google Drive archive.',
+    cta: true,
   },
 ]
 
 const DOMAIN_FILTERS = [
-  { id: 'all', label: 'All Credentials (12)' },
+  { id: 'all', label: 'All Credentials (7)' },
   { id: 'ai', label: 'AI & LLMs' },
   { id: 'data', label: 'Data Science' },
   { id: 'python', label: 'Python Core' },
@@ -243,6 +181,55 @@ function VaultCard({ cert, onSelect, prefersReducedMotion }: VaultCardProps) {
   const [rotateX, setRotateX] = useState(0)
   const [rotateY, setRotateY] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
+
+  // CTA card — redirect to Google Drive folder
+  if (cert.cta) {
+    return (
+      <motion.a
+        href={cert.credentialUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        layout
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        transition={{ duration: 0.4 }}
+        className="group relative flex flex-col justify-between h-full p-5 sm:p-6 rounded-[var(--r-lg)] border-2 border-[#D4A574]/50 bg-gradient-to-br from-[#241F1A]/95 via-[#181512]/98 to-[#0E0D0B] cursor-pointer overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[#D4A574] transition-all hover:border-[#D4A574] hover:shadow-[0_25px_60px_-10px_rgba(212,165,116,0.35)]"
+      >
+        <div
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+            isHovered ? 'opacity-100 animate-foil-sweep' : 'opacity-0'
+          }`}
+          style={{
+            background:
+              'linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(212,165,116,0.15) 45%, rgba(232,200,138,0.3) 50%, rgba(166,124,82,0.15) 55%, rgba(255,255,255,0) 70%)',
+            backgroundSize: '200% 200%',
+          }}
+        />
+        <div
+          className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-44 h-44 rounded-full blur-[40px] opacity-25 group-hover:opacity-60 transition-opacity duration-500"
+          style={{ background: cert.accent }}
+        />
+        <div className="relative z-10">
+          <div className="flex items-center justify-between text-xs font-['JetBrains_Mono',monospace] text-[#D4A574] mb-1.5">
+            <div className="flex items-center gap-1.5 font-medium">
+              <span>{cert.badge.letter}</span>
+              <span>{cert.org}</span>
+            </div>
+          </div>
+          <h3 className="font-['Kanit',sans-serif] text-lg sm:text-xl font-bold text-white tracking-wide leading-snug mb-3 group-hover:text-[#D4A574] transition-colors">
+            {cert.title}
+          </h3>
+        </div>
+        <div className="relative z-10 mt-4 pt-3 border-t border-[rgba(212,165,116,0.1)]">
+          <div className="flex items-center gap-2 text-sm font-medium text-[#D4A574] group-hover:gap-3 transition-all">
+            <span>View all certificates</span>
+            <ArrowUpRight size={16} />
+          </div>
+        </div>
+      </motion.a>
+    )
+  }
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {

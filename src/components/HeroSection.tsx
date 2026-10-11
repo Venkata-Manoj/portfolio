@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 import { motion, useScroll, useTransform, useInView } from 'framer-motion'
-import { Volume2, VolumeX, ChevronDown } from 'lucide-react'
+// import { Volume2, VolumeX, ChevronDown } from 'lucide-react'
 
 interface WordRevealProps {
   text: string
@@ -142,7 +142,7 @@ export default function HeroSection() {
         muted
         playsInline
         preload="metadata"
-        poster="/me.jpeg"
+        poster="/background.png"
         width="1920"
         height="1080"
         aria-hidden="true"
@@ -150,7 +150,6 @@ export default function HeroSection() {
         onLoadedData={() => setVideoLoaded(true)}
         onError={() => setVideoLoaded(true)}
       >
-        <source src="/video/intro.webm" type="video/webm" />
         <source src="/video/intro.mp4" type="video/mp4" />
       </video>
 
@@ -168,7 +167,7 @@ export default function HeroSection() {
       {/* Main content */}
       <motion.div
         style={{ opacity, scale }}
-        className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center pt-56 sm:pt-60"
+        className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
       >
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Name */}
@@ -177,10 +176,10 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.5 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight uppercase font-['Kanit']"
+              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight uppercase font-['Kanit']"
             >
               <WordReveal
-                text="B V MANOJ"
+                text="B  V  MANOJ"
                 delay={0.5}
                 className="bg-gradient-to-r from-[#EDE7D9] via-[#D4A574] to-[#E8C88A] bg-clip-text drop-shadow-lg"
               />
@@ -190,7 +189,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.2 }}
-              className="text-xs sm:text-sm md:text-base font-light text-[#EDE7D9]/70 tracking-wide drop-shadow-md"
+              className="text-sm sm:text-base md:text-lg font-light text-[#EDE7D9]/70 tracking-wide drop-shadow-md"
             >
               <WordReveal text="AI Engineer · Data Scientist · Full-Stack Developer" delay={1.5} />
             </motion.div>
@@ -199,7 +198,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 1.8 }}
-              className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#D4A574]/60 mt-2"
+              className="text-xs sm:text-sm uppercase tracking-[0.2em] text-[#D4A574]/60 mt-2"
             >
               Open to AI/ML internships &amp; research collaborations
             </motion.p>
@@ -223,30 +222,6 @@ export default function HeroSection() {
         </div>
       </motion.div>
 
-      {/* Mute toggle */}
-      <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 2.5 }}
-        onClick={toggleMute}
-        className="absolute top-8 right-8 z-50 p-3 bg-black/30 backdrop-blur-md border border-[#D4A574]/20 rounded-full text-white hover:bg-[#D4A574]/10 transition-all duration-300 cursor-pointer"
-        aria-label={isMuted ? 'Unmute' : 'Mute'}
-      >
-        {isMuted ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
-      </motion.button>
-
-      {/* Mute hint */}
-      {isMuted && (
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 3, duration: 0.5 }}
-          className="absolute top-21 right-3 text-xs uppercase tracking-[0.3em] text-[#D4A574]/70 font-light animate-pulse"
-        >
-          Tap for sound
-        </motion.p>
-      )}
-
       {/* Scroll cue */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-0">
         <motion.button
@@ -257,7 +232,6 @@ export default function HeroSection() {
           className="p-3 text-[#EDE7D9]/60 hover:text-[#D4A574] transition-all duration-300 animate-bounce cursor-pointer active:scale-90"
           aria-label="Scroll to about section"
         >
-          <ChevronDown className="w-8 h-8" />
         </motion.button>
         <span className="text-[10px] uppercase tracking-[0.3em] text-[rgba(237,231,217,0.35)] font-light -mt-1">
           Scroll

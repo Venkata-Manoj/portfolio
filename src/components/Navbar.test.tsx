@@ -12,7 +12,7 @@ describe('Navbar', () => {
   })
 
   it('renders all navigation items', () => {
-    render(<Navbar onStartTour={vi.fn()} />)
+    render(<Navbar />)
     const navItems = ['Home', 'About', 'Education', 'Projects', 'Certificates', 'Contact']
     navItems.forEach((label) => {
       const links = screen.getAllByText(label)
@@ -21,45 +21,29 @@ describe('Navbar', () => {
   })
 
   it('renders logo and brand name', () => {
-    render(<Navbar onStartTour={vi.fn()} />)
+    render(<Navbar />)
     expect(screen.getByText('Manoj')).toBeInTheDocument()
     const logo = screen.getByAltText('B V Manoj')
     expect(logo).toBeInTheDocument()
   })
 
-  it('renders resume download link in desktop actions', () => {
-    render(<Navbar onStartTour={vi.fn()} />)
-    // "Resume" appears twice (desktop + mobile menu) — pick the desktop one
+  it('renders resume preview link in desktop actions', () => {
+    render(<Navbar />)
     const resumeLinks = screen.getAllByText('Resume')
     expect(resumeLinks.length).toBe(2)
-    // Both are links to the resume PDF
     resumeLinks.forEach((link) => {
       const anchor = link.closest('a')
-      expect(anchor).toHaveAttribute('href', '/Resume_Manoj.pdf')
+      expect(anchor).toHaveAttribute('href', 'https://venkata-manoj.vercel.app/Resume_Manoj.pdf')
     })
-    // At least one has the download attribute
-    const hasDownload = resumeLinks.some((link) => {
-      const anchor = link.closest('a')
-      return anchor?.getAttribute('download') === 'Resume_BV_Manoj.pdf'
-    })
-    expect(hasDownload).toBe(true)
   })
 
-  it('renders tour button and calls onStartTour on click', async () => {
-    const onStartTour = vi.fn()
-    render(<Navbar onStartTour={onStartTour} />)
-    const user = userEvent.setup()
-
-    const tourButton = screen.getByText('Tour')
-    expect(tourButton).toBeInTheDocument()
-
-    await user.click(tourButton)
-    expect(onStartTour).toHaveBeenCalledTimes(1)
-    // The callback is called with the click event (default React behavior)
+  it('does not render tour button', () => {
+    render(<Navbar />)
+    expect(screen.queryByText('Tour')).not.toBeInTheDocument()
   })
 
   it('toggles mobile menu when hamburger button is clicked', async () => {
-    render(<Navbar onStartTour={vi.fn()} />)
+    render(<Navbar />)
     const user = userEvent.setup()
 
     const menuButton = screen.getByLabelText('Toggle menu')
@@ -76,7 +60,7 @@ describe('Navbar', () => {
   })
 
   it('closes mobile menu when a nav item is clicked', async () => {
-    render(<Navbar onStartTour={vi.fn()} />)
+    render(<Navbar />)
     const user = userEvent.setup()
 
     const menuButton = screen.getByLabelText('Toggle menu')
