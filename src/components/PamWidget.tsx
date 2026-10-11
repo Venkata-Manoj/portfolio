@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bot, X, Send } from 'lucide-react'
+import { X, Send } from 'lucide-react'
 
 interface Message {
   role: 'user' | 'bot'
@@ -109,7 +109,7 @@ export default function PamWidget() {
             style={{ animation: 'pam-gold-pulse 2.5s ease-in-out infinite' }}
             className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#D4A574] to-[#A67C52] text-[#0C0C0C] shadow-2xl cursor-pointer hover:scale-105 active:scale-95 transition-transform"
           >
-            <Bot size={24} />
+            <img src="/chatbot-logo.svg" alt="" className="w-7 h-7" />
           </motion.button>
         ) : (
           <motion.div
@@ -123,8 +123,8 @@ export default function PamWidget() {
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#D4A574]/15">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#D4A574] to-[#A67C52] flex items-center justify-center">
-                  <Bot size={16} className="text-[#0C0C0C]" />
+                <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center">
+                  <img src="/chatbot-logo.svg" alt="" className="w-6 h-6" />
                 </div>
                 <div>
                   <div className="text-sm font-bold text-white">Manoj's Assistant</div>
