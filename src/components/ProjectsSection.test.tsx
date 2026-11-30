@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import ProjectsSection, { PROJECTS_DATA } from './ProjectsSection'
+import ProjectsSection from './ProjectsSection'
+import { PROJECTS_DATA, FILTER_CATEGORIES, filterProjects } from '../lib/projects'
 
 vi.mock('framer-motion')
 
-describe('ProjectsSection (Cybernetic Command Center)', () => {
+describe('ProjectsSection', () => {
   afterEach(() => {
     cleanup()
     vi.clearAllMocks()
@@ -20,31 +21,37 @@ describe('ProjectsSection (Cybernetic Command Center)', () => {
     expect(screen.getByText(/Interactive Telemetry Deck/i)).toBeInTheDocument()
   })
 
-  it('renders all category filter buttons', () => {
+  it('renders derived category filter buttons', () => {
     render(<ProjectsSection />)
-    expect(screen.getByRole('button', { name: /All Systems \(9\)/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /AI & Agents \(2\)/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Full-Stack \(2\)/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /RAG & Search \(1\)/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Systems & RL \(1\)/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Data & Tools \(2\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /All Systems \(10\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /AI & Agents \(4\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Full-Stack \(3\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Data & Tools \(3\)/i })).toBeInTheDocument()
   })
 
-  it('renders all 8 project cards plus the 9th GitHub CTA card', () => {
+  it('puts SnapX first, then previously present projects, then latest repos, then GitHub CTA', () => {
     render(<ProjectsSection />)
-    expect(PROJECTS_DATA).toHaveLength(9)
+    expect(PROJECTS_DATA).toHaveLength(11)
 
-    // Check first 8 projects
-    expect(screen.getByText('videoreverse')).toBeInTheDocument()
-    expect(screen.getByText('AI-News-Bot')).toBeInTheDocument()
-    expect(screen.getByText('WhatIF')).toBeInTheDocument()
-    expect(screen.getByText('Capstone-Forage')).toBeInTheDocument()
-    expect(screen.getByText('Resilience-Ops-Env')).toBeInTheDocument()
-    expect(screen.getByText('web-crawl')).toBeInTheDocument()
-    expect(screen.getByText('data-analysis')).toBeInTheDocument()
-    expect(screen.getByText('IdeaForge_2k26')).toBeInTheDocument()
+    // SnapX first
+    expect(PROJECTS_DATA[0].name).toBe('SnapX')
+    expect(screen.getByText('SnapX')).toBeInTheDocument()
 
-    // Check 9th card (GitHub CTA)
+    // previously present projects follow SnapX
+    const names = PROJECTS_DATA.map((p) => p.name)
+    expect(names.indexOf('SnapX')).toBeLessThan(names.indexOf('videoreverse'))
+    expect(names.indexOf('SnapX')).toBeLessThan(names.indexOf('AI-News-Bot'))
+    expect(names.indexOf('SnapX')).toBeLessThan(names.indexOf('WhatIF'))
+    expect(names.indexOf('SnapX')).toBeLessThan(names.indexOf('web-crawl'))
+    expect(names.indexOf('SnapX')).toBeLessThan(names.indexOf('data-analysis'))
+    expect(names.indexOf('SnapX')).toBeLessThan(names.indexOf('IdeaForge_2k26'))
+
+    // latest repos added
+    expect(screen.getByText('tinyverify')).toBeInTheDocument()
+    expect(screen.getByText('mrscan')).toBeInTheDocument()
+    expect(screen.getByText('transcribo')).toBeInTheDocument()
+
+    // GitHub CTA last
     expect(screen.getByText('Explore More on GitHub')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Visit GitHub Profile/i })).toHaveAttribute(
       'href',
@@ -52,57 +59,40 @@ describe('ProjectsSection (Cybernetic Command Center)', () => {
     )
   })
 
-  it('switches in-card sub-tabs to Pipeline Architecture, Tech Specs, and Telemetry', () => {
+  it('mentions SnapX 100+ users in first week', () => {
     render(<ProjectsSection />)
-
-    // Initially Overview tab is active for videoreverse
-    expect(
-      screen.getByText(/Deconstruct any video into production-ready prompts for video AI models/i)
-    ).toBeInTheDocument()
-
-    // Click Pipeline tab on first card
-    const pipelineBtns = screen.getAllByRole('button', { name: /Pipeline/i })
-    fireEvent.click(pipelineBtns[0])
-
-    expect(screen.getByText(/Frame Decomposition → Optical Flow Extraction/i)).toBeInTheDocument()
-
-    // Click Tech Specs tab on first card
-    const specsBtns = screen.getAllByRole('button', { name: /Tech Specs/i })
-    fireEvent.click(specsBtns[0])
-
-    expect(screen.getByText('FFmpeg')).toBeInTheDocument()
-
-    // Click Telemetry tab on first card
     const telemetryBtns = screen.getAllByRole('button', { name: /Telemetry/i })
-    fireEvent.click(telemetryBtns[0])
-
-    expect(screen.getByText('28 tests')).toBeInTheDocument()
+    fireEvent.click(telemetryBtns[0]) // first card = SnapX
+    expect(screen.getByText('100+ in first week')).toBeInTheDocument()
   })
 
   it('filters project cards when clicking category filter chips', () => {
     render(<ProjectsSection />)
-
-    // Filter to Full-Stack
-    const fullStackBtn = screen.getByRole('button', { name: /Full-Stack \(2\)/i })
+    const fullStackBtn = screen.getByRole('button', { name: /Full-Stack \(3\)/i })
     fireEvent.click(fullStackBtn)
 
-    // Full-stack projects should be present
+    expect(screen.getByText('SnapX')).toBeInTheDocument()
     expect(screen.getByText('WhatIF')).toBeInTheDocument()
     expect(screen.getByText('IdeaForge_2k26')).toBeInTheDocument()
-
-    // Non-full-stack project should be filtered out
     expect(screen.queryByText('videoreverse')).not.toBeInTheDocument()
-
     // GitHub CTA card should always remain visible
     expect(screen.getByText('Explore More on GitHub')).toBeInTheDocument()
   })
 
   it('renders live demo buttons for projects with live URLs', () => {
     render(<ProjectsSection />)
-
-    // WhatIF has a live URL
     const demoLinks = screen.getAllByRole('link', { name: /Demo/i })
     expect(demoLinks.length).toBeGreaterThan(0)
-    expect(demoLinks[0]).toHaveAttribute('href', 'https://what-if-henna.vercel.app')
+    // SnapX first -> Chrome Web Store live link
+    expect(demoLinks[0]).toHaveAttribute('href', 'https://chromewebstore.google.com/detail/snapx/emoeecfkmmgpleilbpmnnmommhfakacb')
+  })
+})
+
+describe('projects data contracts', () => {
+  it('derives filter counts from data (no hardcoded counts)', () => {
+    const real = PROJECTS_DATA.filter((p) => !p.cta)
+    expect(FILTER_CATEGORIES[0].label).toBe(`All Systems (${real.length})`)
+    expect(filterProjects('all')).toHaveLength(real.length)
+    expect(filterProjects('full-stack').every((p) => p.category === 'full-stack')).toBe(true)
   })
 })

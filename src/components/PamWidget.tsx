@@ -31,7 +31,7 @@ const KNOWLEDGE_BASE: QA[] = [
   },
   {
     keywords: ['project', 'built', 'built', 'portfolio', 'work'],
-    answer: "He's built 6 featured projects: videoreverse (AI video prompting), AI-News-Bot (6-LLM fallback news agent), WhatIF (UI component safety analyzer), web-crawl (BFS website cloner), data-analysis (6 ML systems), and IdeaForge_2k26 (e-certificate platform). Plus 27+ repos on GitHub.",
+    answer: "He's built 10 featured projects: SnapX (Chrome extension to vanish from video calls; 100+ users in first week), videoreverse (AI video prompting), AI-News-Bot (6-LLM fallback news agent), WhatIF (UI component safety analyzer), web-crawl (BFS website cloner), data-analysis (6 ML systems), IdeaForge_2k26 (e-certificate platform), tinyverify (official-registry verification), mrscan (network security scanner), and transcribo (local-first AI audio). Plus 37+ repos on GitHub.",
   },
   {
     keywords: ['certificate', 'certification', 'course'],
@@ -43,7 +43,7 @@ const KNOWLEDGE_BASE: QA[] = [
   },
   {
     keywords: ['github', 'repo', 'code', 'open source'],
-    answer: "Check out his GitHub at github.com/Venkata-Manoj — 27+ public repositories spanning AI/ML experiments, full-stack apps, CLI utilities, and cloud automation.",
+    answer: "Check out his GitHub at github.com/Venkata-Manoj — 37+ public repositories spanning AI/ML experiments, full-stack apps, CLI utilities, and cloud automation.",
   },
   {
     keywords: ['experience', 'work history', 'job', 'internship'],
@@ -51,7 +51,7 @@ const KNOWLEDGE_BASE: QA[] = [
   },
   {
     keywords: ['about', 'tell me', 'summary', 'overview', 'intro'],
-    answer: "Manoj is a B.Tech AI & Data Science student who builds production-grade systems across machine learning, generative AI, and full-stack development. He has 27+ open-source repos, 6 featured projects, and multiple industry certifications.",
+    answer: "Manoj is a B.Tech AI & Data Science student who builds production-grade systems across machine learning, generative AI, and full-stack development. He has 37+ open-source repos, 10 featured projects, and multiple industry certifications.",
   },
 ]
 

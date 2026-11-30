@@ -33,7 +33,7 @@ describe('CertificatesSection', () => {
     render(<CertificatesSection />)
     expect(screen.getByText('AI Fundamentals')).toBeInTheDocument()
     expect(screen.getByText('Python Programming')).toBeInTheDocument()
-    expect(screen.getByText('RAG Bootcamp')).toBeInTheDocument()
+    expect(screen.getByText('API Fundamentals')).toBeInTheDocument()
   })
 
   it('filters certificates when clicking category buttons', () => {
@@ -42,7 +42,7 @@ describe('CertificatesSection', () => {
     fireEvent.click(pythonFilter)
 
     expect(screen.getByText('Python Programming')).toBeInTheDocument()
-    expect(screen.queryByText('RAG Bootcamp')).not.toBeInTheDocument()
+    expect(screen.queryByText('API Fundamentals')).not.toBeInTheDocument()
   })
 
   it('opens and closes the detail modal on card selection and close click', () => {

@@ -39,7 +39,6 @@ function WordReveal({ text, className = '', delay = 0 }: WordRevealProps) {
 export default function HeroSection() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
-  const [isMuted, setIsMuted] = useState(true)
   const snapFired = useRef<boolean>(false)
   const prefersReducedMotion = usePrefersReducedMotion()
   const [videoLoaded, setVideoLoaded] = useState(false)
@@ -64,8 +63,7 @@ export default function HeroSection() {
       const rect = hero.getBoundingClientRect()
       const isVisible = rect.bottom > 0 && rect.top < window.innerHeight
       if (!isVisible && videoRef.current && !videoRef.current.muted) {
-        setIsMuted(true)
-        if (videoRef.current) videoRef.current.muted = true
+        videoRef.current.muted = true
       }
     }
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -113,13 +111,6 @@ export default function HeroSection() {
       window.removeEventListener('keydown', onKey)
     }
   }, [prefersReducedMotion])
-
-  const toggleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !isMuted
-      setIsMuted(!isMuted)
-    }
-  }
 
   const scrollToAbout = () => {
     snapFired.current = true

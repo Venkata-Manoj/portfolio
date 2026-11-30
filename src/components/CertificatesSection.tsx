@@ -8,7 +8,7 @@ import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
    Images live in /public/certificates/ — Vite serves them at root.
    ===================================================================== */
 
-export interface CertificateItem {
+interface CertificateItem {
   id: string
   title: string
   org: string
@@ -26,7 +26,7 @@ export interface CertificateItem {
   cta?: boolean
 }
 
-export const CERTS_DATA: CertificateItem[] = [
+const CERTS_DATA: CertificateItem[] = [
   {
     id: 'ai-fundamentals',
     title: 'AI Fundamentals',
@@ -182,6 +182,31 @@ function VaultCard({ cert, onSelect, prefersReducedMotion }: VaultCardProps) {
   const [rotateY, setRotateY] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
 
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (prefersReducedMotion || !cardRef.current) return
+      const rect = cardRef.current.getBoundingClientRect()
+      const x = e.clientX - rect.left
+      const y = e.clientY - rect.top
+      const centerX = rect.width / 2
+      const centerY = rect.height / 2
+
+      // Subtle ±8deg max tilt
+      const rX = ((y - centerY) / centerY) * -8
+      const rY = ((x - centerX) / centerX) * 8
+
+      setRotateX(rX)
+      setRotateY(rY)
+    },
+    [prefersReducedMotion]
+  )
+
+  const handleMouseLeave = useCallback(() => {
+    setIsHovered(false)
+    setRotateX(0)
+    setRotateY(0)
+  }, [])
+
   // CTA card — redirect to Google Drive folder
   if (cert.cta) {
     return (
@@ -231,30 +256,6 @@ function VaultCard({ cert, onSelect, prefersReducedMotion }: VaultCardProps) {
     )
   }
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (prefersReducedMotion || !cardRef.current) return
-      const rect = cardRef.current.getBoundingClientRect()
-      const x = e.clientX - rect.left
-      const y = e.clientY - rect.top
-      const centerX = rect.width / 2
-      const centerY = rect.height / 2
-
-      // Subtle ±8deg max tilt
-      const rX = ((y - centerY) / centerY) * -8
-      const rY = ((x - centerX) / centerX) * 8
-
-      setRotateX(rX)
-      setRotateY(rY)
-    },
-    [prefersReducedMotion]
-  )
-
-  const handleMouseLeave = useCallback(() => {
-    setIsHovered(false)
-    setRotateX(0)
-    setRotateY(0)
-  }, [])
 
   return (
     <motion.div

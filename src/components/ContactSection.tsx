@@ -1,19 +1,16 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Mail, Linkedin, Github, Send, CheckCircle } from 'lucide-react'
-import { useForm } from '@formspree/react'
+import { submitContact } from '../lib/contact'
 
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
-interface ContactSectionProps {
-  formspreeId: string
-}
-
-export default function ContactSection({ formspreeId }: ContactSectionProps) {
+export default function ContactSection() {
   const headerRef = useRef<HTMLDivElement>(null)
   const headerInView = useInView(headerRef, { once: true })
 
-const [state, handleSubmit] = useForm(formspreeId)
+  const [submitState, setSubmitState] = useState<'idle' | 'submitting' | 'succeeded' | 'error'>('idle')
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const prefersReducedMotion = usePrefersReducedMotion()
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -53,12 +50,13 @@ const [state, handleSubmit] = useForm(formspreeId)
     setEmailError(error)
   }
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const formData = new FormData(e.currentTarget)
-    const name = String(formData.get('name') ?? '')
-    const email = String(formData.get('email') ?? '')
-    const message = String(formData.get('message') ?? '')
+    const form = e.currentTarget
+    const formData = new FormData(form)
+    const name = String(formData.get('name') ?? '').trim()
+    const email = String(formData.get('email') ?? '').trim()
+    const message = String(formData.get('message') ?? '').trim()
 
     if (!name || !email || !message) {
       return
@@ -69,8 +67,17 @@ const [state, handleSubmit] = useForm(formspreeId)
       return
     }
     setEmailError(null)
-    handleSubmit(formData)
-    e.currentTarget.reset()
+    setSubmitState('submitting')
+    setSubmitError(null)
+
+    const result = await submitContact({ name, email, message })
+    if (result.ok) {
+      setSubmitState('succeeded')
+      form.reset()
+    } else {
+      setSubmitState('error')
+      setSubmitError(result.error ?? 'Could not send your message. Please try again.')
+    }
   }
 
   return (
@@ -132,7 +139,7 @@ const [state, handleSubmit] = useForm(formspreeId)
               <div className="absolute w-0 h-0 top-1/2 left-1/2 animate-contact-orbit-spin">
                 {/* Twitter/X — 0° (top) */}
                 <a
-                  href="https://x.com/Manoj13016367"
+                  href="https://x.com/its_huMano"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="absolute flex items-center justify-center w-14 h-14 rounded-full bg-[rgba(212,165,116,0.05)] border border-[rgba(212,165,116,0.2)] text-[#D4A574] transition-all duration-300 hover:bg-[rgba(212,165,116,0.15)] hover:border-[#D4A574] hover:shadow-[0_0_30px_rgba(212,165,116,0.15)] hover:scale-110 animate-contact-orbit-counter-spin"
@@ -286,16 +293,16 @@ const [state, handleSubmit] = useForm(formspreeId)
                 {/* Submit button */}
                 <button
                   type="submit"
-                  disabled={state.submitting}
+                  disabled={submitState === 'submitting'}
                   className="group w-full py-3 rounded-xl font-semibold text-[#0C0C0C] animate-contact-gold-sweep bg-[linear-gradient(135deg,#D4A574,#C4956A,#D4A574,#A67C52,#D4A574)] flex items-center justify-center gap-2 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-[0_8px_30px_rgba(212,165,116,0.25)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Send className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  {state.submitting ? 'Sending...' : 'Send Message'}
+                  {submitState === 'submitting' ? 'Sending...' : 'Send Message'}
                 </button>
               </form>
 
               {/* Feedback message (success or error) */}
-              {state.succeeded && (
+              {submitState === 'succeeded' && (
                 <div className="mt-4 px-4 py-3 rounded-xl text-sm bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-start gap-3" role="status" aria-live="polite">
                   <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                   <div>
@@ -306,29 +313,15 @@ const [state, handleSubmit] = useForm(formspreeId)
                   </div>
                 </div>
               )}
-              {state.errors && (
+              {submitState === 'error' && (
                 <div className="mt-4 px-4 py-3 rounded-xl text-sm bg-red-500/10 border border-red-500/20 text-red-400" role="alert">
-                  {state.errors.kind === 'error' && (
-                    <>
-                      {state.errors.getFormErrors().map((err, i) => (
-                        <p key={`form-${i}`}>{err.message || 'An error occurred'}</p>
-                      ))}
-                      {state.errors.getAllFieldErrors().map(([field, fieldErrors]) => (
-                        <div key={`field-${field as string}`} className="mt-2">
-                          <p className="font-medium text-red-300">Error in field "{field as string}":</p>
-                          {fieldErrors.map((err, i) => (
-                            <p key={`field-${field}-${i}`} className="ml-4">- {err.message || 'An error occurred'}</p>
-                          ))}
-                        </div>
-                      ))}
-                    </>
-                  )}
+                  {submitError ?? 'Could not send your message. Please try again.'}
                 </div>
               )}
-              {state.errors && (
+              {submitState === 'error' && (
                 <button
                   type="button"
-                  onClick={() => window.location.reload()}
+                  onClick={() => { setSubmitState('idle'); setSubmitError(null) }}
                   className="mt-2 w-full py-2 rounded-xl text-xs font-medium text-[rgba(212,165,116,0.7)] border border-[rgba(212,165,116,0.15)] hover:bg-[rgba(212,165,116,0.05)] hover:text-[#D4A574] transition-all"
                 >
                   Retry or email bvmanoj61@gmail.com

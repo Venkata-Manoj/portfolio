@@ -12,8 +12,6 @@ const ProjectsSection = lazy(() => import('./components/ProjectsSection'))
 const ContactSection = lazy(() => import('./components/ContactSection'))
 const PamWidget = lazy(() => import('./components/PamWidget'))
 
-import { FORMSPREE_FORM_ID } from './constants'
-
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
@@ -99,7 +97,7 @@ const App = () => {
         </div>
       }>
         <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
-          <ContactSection formspreeId={FORMSPREE_FORM_ID} />
+          <ContactSection />
         </ErrorBoundary>
       </Suspense>
       <Suspense fallback={

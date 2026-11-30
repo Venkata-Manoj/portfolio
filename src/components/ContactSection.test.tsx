@@ -4,16 +4,6 @@ import ContactSection from './ContactSection'
 
 vi.mock('framer-motion')
 
-// Mock @formspree/react with a default "idle" state
-vi.mock('@formspree/react', () => ({
-  useForm: () => {
-    return [
-      { submitting: false, succeeded: false, errors: null },
-      vi.fn(),
-    ]
-  },
-}))
-
 describe('ContactSection', () => {
   afterEach(() => {
     cleanup()
@@ -21,12 +11,12 @@ describe('ContactSection', () => {
   })
 
   it('renders the section heading', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     expect(screen.getByText('Get in Touch')).toBeInTheDocument()
   })
 
   it('renders the form header and hint', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     expect(screen.getByText('Send a Message')).toBeInTheDocument()
     expect(
       screen.getByText("Fill in the details below and I'll get back to you within 24-48 hours.")
@@ -34,7 +24,7 @@ describe('ContactSection', () => {
   })
 
   it('renders all form fields with labels', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
 
     // Name field
     const nameInput = screen.getByRole('textbox', { name: 'Name' })
@@ -59,7 +49,7 @@ describe('ContactSection', () => {
   })
 
   it('renders submit button', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     const submitButton = screen.getByText('Send Message')
     expect(submitButton).toBeInTheDocument()
     expect(submitButton.closest('button')).toHaveAttribute('type', 'submit')
@@ -67,22 +57,28 @@ describe('ContactSection', () => {
   })
 
   it('renders social media links with correct aria labels', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     expect(screen.getByLabelText('X (Twitter)')).toBeInTheDocument()
     expect(screen.getByLabelText('Instagram')).toBeInTheDocument()
     expect(screen.getByLabelText('LinkedIn')).toBeInTheDocument()
     expect(screen.getByLabelText('GitHub')).toBeInTheDocument()
   })
 
+  it('X link points to the correct profile', () => {
+    render(<ContactSection />)
+    const xLink = screen.getByLabelText('X (Twitter)')
+    expect(xLink).toHaveAttribute('href', 'https://x.com/its_huMano')
+  })
+
   it('renders the section with correct aria-label', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     const section = screen.getByLabelText('Contact')
     expect(section).toBeInTheDocument()
     expect(section.tagName).toBe('SECTION')
   })
 
   it('email link in orbit portal has correct href', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     // Email label appears on both the orbit link and the form input label
     // Use link role to find the orbit link specifically
     const emailLink = screen.getAllByRole('link').find(
@@ -93,13 +89,13 @@ describe('ContactSection', () => {
   })
 
   it('GitHub link points to correct profile', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     const githubLink = screen.getByLabelText('GitHub')
     expect(githubLink).toHaveAttribute('href', 'https://github.com/Venkata-Manoj')
   })
 
   it('LinkedIn link points to correct profile', () => {
-    render(<ContactSection formspreeId="test-id" />)
+    render(<ContactSection />)
     const linkedinLink = screen.getByLabelText('LinkedIn')
     expect(linkedinLink).toHaveAttribute('href', 'https://linkedin.com/in/venkata-manoj')
   })

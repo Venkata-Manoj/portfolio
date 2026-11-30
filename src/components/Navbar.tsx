@@ -7,8 +7,6 @@ interface NavItem {
   label: string
 }
 
-interface NavbarProps {}
-
 const NAV_ITEMS: NavItem[] = [
   { id: 'hero', label: 'Home' },
   { id: 'about', label: 'About' },
@@ -18,7 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'contact', label: 'Contact' },
 ]
 
-export default function Navbar(_props: NavbarProps) {
+export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState<boolean>(false)
   const [activeSection, setActiveSection] = useState<string>('hero')
   const [isOpen, setIsOpen] = useState<boolean>(false)
